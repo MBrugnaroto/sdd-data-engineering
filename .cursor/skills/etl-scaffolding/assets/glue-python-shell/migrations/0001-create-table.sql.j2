@@ -1,0 +1,17 @@
+{% if include_schema_evolution %}-- TODO: customize columns to match your business domain
+
+CREATE TABLE IF NOT EXISTS {{ database_name }}.{{ table_name }} (
+  id int,
+  event_date date,
+  dl_applied_by string,
+  dl_created_at timestamp,
+  dl_updated_at timestamp
+)
+PARTITIONED BY (day(event_date))
+LOCATION 's3://m7-us-east-1-{{ layer }}-layer-hml/{{ squad }}/{{ table_name_kebab }}'
+TBLPROPERTIES (
+  'table_type'='ICEBERG',
+  'format'='parquet',
+  'write_compression'='snappy'
+)
+{% endif %}

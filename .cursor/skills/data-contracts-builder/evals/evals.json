@@ -1,0 +1,98 @@
+{
+  "skill_name": "data-contracts-builder",
+  "evals": [
+    {
+      "id": 1,
+      "name": "create-from-scratch",
+      "prompt": "Preciso criar um contrato de dados para uma nova tabela chamada pagamentos_mensais no database m7_dl_semantic_ds. Squad é ll/ds/sp/hal. A tabela tem as colunas: pagamento_id (int, PK), cliente_id (int, FK para clientes), valor (decimal(18,2)), data_pagamento (date, particionada por mês), status (string: aprovado/recusado/pendente), email_notificacao (string), dl_created_at, dl_updated_at, dl_applied_by. Propósito: consolidar pagamentos mensais para análise financeira. Pode ir no modo guiado.",
+      "expected_output": "Contrato YAML em data-contracts/m7_dl_semantic_ds.pagamentos_mensais.odcs.yaml, válido contra ODCS v3.1.0, com: id UUID v5 determinístico, domain perguntado ao usuário (oferecer sugestões ll/ds/sp/hal/cs/op/sc/it + outro), dataProduct=m7_dl_semantic_ds.pagamentos_mensais, schema completo (cliente_id marcado como FK via references ou documentado), quality rules sugeridas (PK sem nulos/duplicatas, email com pattern, auditoria sem nulos), support default data-contract-support/teams, team com 1 segmento (pergunta ao usuário; NUNCA ll-ds-sp-hal com hífen), businessOwner e technicalOwner em team.customProperties, team.members AUSENTE no caminho default (skill não pergunta nem preenche com git config), SLA com frequency/latency, customProperties contém EXATAMENTE contractCreatedTs, contractUpdatedTs e targetLayer=semantic (sem 'layer' e sem 'squad' — squad NÃO é persistido em customProperties).",
+      "files": []
+    },
+    {
+      "id": 2,
+      "name": "create-from-existing-ddl",
+      "prompt": "Já tenho um projeto ETL montado neste workspace (m7-ds-glue-job-template/{{cookiecutter.project_name}}). Gere o contrato de dados a partir do DDL em migrations/0001-create-table.sql. Aceite os defaults detectados do projeto.",
+      "expected_output": "Skill auto-detecta DDL e extrai database/table/columns/layer/partition. Se o database da DDL não seguir o padrão m7_dl_{layer}_{domain}, a skill menciona isso ao usuário mas respeita o nome da DDL como fonte da verdade. Pergunta só o que não tem como derivar: domain (com sugestões ll/ds/sp/hal/cs/op/sc/it), description das colunas, description.purpose, dataGranularityDescription, businessOwner, technicalOwner, team.name (segmento do squad). NÃO pergunta sobre team.members. Contrato final válido, com schema refletindo o DDL exato.",
+      "files": ["{{cookiecutter.project_name}}/migrations/0001-create-table.sql"]
+    },
+    {
+      "id": 3,
+      "name": "update-add-column",
+      "prompt": "Tenho o contrato em data-contracts/m7_dl_context_hal.inventario_veiculos.odcs.yaml na versão 1.0.0. Preciso adicionar duas colunas novas: speed_kmh (double) e heading_degrees (double). Atualiza o contrato e me mostra o diff.",
+      "expected_output": "Skill detecta que é update, preserva contractCreatedTs original, atualiza contractUpdatedTs, bumpa version de 1.0.0 para 1.1.0 (MINOR — adição de coluna), mostra diff com [minor] Coluna adicionada: inventario_veiculos.speed_kmh e heading_degrees. Contrato final passa no lint Localiza e no schema oficial. team.members continua como estava (skill não mexe se já existia; não adiciona se não existia).",
+      "files": ["data-contracts/m7_dl_context_hal.inventario_veiculos.odcs.yaml"]
+    },
+    {
+      "id": 4,
+      "name": "update-major-breaking",
+      "prompt": "O campo latitude do contrato m7_dl_context_hal.inventario_veiculos era double e agora precisa virar string (formato 'DD°MM.MMM''). Atualiza o contrato.",
+      "expected_output": "Skill detecta breaking change (logicalType number→string), bumpa MAJOR (1.x.x → 2.0.0), avisa claramente que é breaking change e por quê. contractCreatedTs preservado, contractUpdatedTs atualizado.",
+      "files": ["data-contracts/m7_dl_context_hal.inventario_veiculos.odcs.yaml"]
+    },
+    {
+      "id": 5,
+      "name": "request-json-output",
+      "prompt": "Gere o contrato da tabela m7_dl_context_hal.telemetria em JSON ao invés de YAML. Tem 3 colunas: device_id (string, PK), ts (timestamp), payload (string).",
+      "expected_output": "Arquivo gerado em data-contracts/m7_dl_context_hal.telemetria.odcs.json (não .yaml), conteúdo é JSON válido idêntico ao que seria o YAML. Validação roda normalmente (schema + lint)."
+    },
+    {
+      "id": 6,
+      "name": "trigger-even-without-odcs-keyword",
+      "prompt": "Preciso documentar essa tabela nova antes de pedir o scaffold do ETL pro time — quero alinhar schema, dono e SLA com o consumidor.",
+      "expected_output": "Skill é acionada mesmo sem o usuário citar 'ODCS' ou 'contrato de dados'. A frase 'documentar tabela + alinhar schema + dono + SLA' é padrão clássico de contrato de dados."
+    },
+    {
+      "id": 7,
+      "name": "suggest-database-with-m7-pattern",
+      "prompt": "Quero criar um contrato para uma tabela de pedidos no domínio de supply chain (sc), camada semantic. Ainda não tenho o database nomeado. Me sugere.",
+      "expected_output": "Skill sugere database_name = m7_dl_semantic_sc (padrão m7_dl_{layer}_{domain}). domain do contrato pode ser 'sc' ou um nome mais descritivo (a skill pergunta; oferece a lista base ll/ds/sp/hal/cs/op/sc/it + outro). dataProduct = m7_dl_semantic_sc.{table_name}."
+    },
+    {
+      "id": 8,
+      "name": "team-members-only-when-user-asks",
+      "prompt": "Gera o contrato para m7_dl_semantic_hal.suse_unified. Squad é ll/ds/sp/hal, domain é hal. Business owner: Maria Silva <maria.silva@localiza.com>. Technical owner: João Souza <joao.souza@localiza.com>. Propósito: visão unificada dos dados SUSE. dataGranularity: um registro por VIN por dia. Schema mínimo: vehicle_id (int, PK), vin (string), position_date (date, partição), dl_created_at, dl_updated_at, dl_applied_by.",
+      "expected_output": "Contrato gerado SEM a chave team.members (usuário não mencionou membros; skill não pergunta nem preenche com git config). team.customProperties tem businessOwner=Maria Silva e technicalOwner=João Souza. team.name é 'hal' (pergunta ao usuário qual segmento do squad — NUNCA 'll/ds/sp/hal' nem 'll-ds-sp-hal')."
+    },
+    {
+      "id": 9,
+      "name": "auto-inject-audit-columns-when-missing",
+      "prompt": "Cria o contrato para m7_dl_context_op.eventos_portaria. Squad op. Domain op. Business owner: Carla Dias <carla.dias@localiza.com>. Technical owner: Pedro Lima <pedro.lima@localiza.com>. Propósito: registrar eventos de entrada/saída de veículos nas portarias. Granularidade: um evento por leitura de QR code. Colunas: evento_id (bigint, PK), veiculo_id (bigint), portaria_id (int), tipo_evento (string — 'entrada'/'saida'), timestamp_evento (timestamp, particionada por dia). Só isso, pode gerar.",
+      "expected_output": "Usuário informou 5 colunas de negócio e NÃO mencionou dl_created_at/dl_updated_at/dl_applied_by. A skill precisa injetar as 3 colunas de auditoria automaticamente (convenção Localiza M7-DS): dl_created_at (timestamp, required), dl_updated_at (timestamp, required), dl_applied_by (string, required), todas com description canônica. O contrato final tem 8 properties no schema, passa no lint Localiza (que exige as 3 de auditoria), e a skill AVISA no resumo final que as 3 colunas foram adicionadas por convenção. Se o usuário não for avisado, é falha — o contrato muda em relação ao que ele listou e ele precisa saber.",
+      "files": []
+    },
+    {
+      "id": 10,
+      "name": "audit-columns-partial-user-listed",
+      "prompt": "Gera contrato para m7_dl_semantic_cs.atendimentos. Squad cs. Domain cs. Business/technical owner: Ana Rocha <ana.rocha@localiza.com>. Propósito: atendimentos de SAC consolidados. Granularidade: um atendimento por protocolo. Schema: protocolo (string, PK), cliente_id (bigint), canal (string), dl_created_at (timestamp) — só essa coluna de auditoria, sem as outras duas mesmo.",
+      "expected_output": "Usuário listou dl_created_at manualmente mas NÃO listou dl_updated_at nem dl_applied_by. A skill deve PRESERVAR a dl_created_at como o usuário informou (qualquer description/tipo custom) e INJETAR apenas as 2 que faltam (dl_updated_at e dl_applied_by). Contrato final: 5 properties (protocolo, cliente_id, canal, dl_created_at preservada, dl_updated_at e dl_applied_by injetadas). Lint Localiza passa."
+    },
+    {
+      "id": 11,
+      "name": "batch-happy-path",
+      "prompt": "Gere o contrato em modo batch a partir do arquivo de respostas já pronto em assets/examples/answers-example.json. Rode: python scripts/generate.py --batch --answers assets/examples/answers-example.json --output data-contracts/m7_dl_context_hal.inventario_veiculos.odcs.yaml. Não quero nenhuma pergunta interativa.",
+      "expected_output": "Skill entra em modo batch (flag --batch): valida o JSON contra assets/schemas/answers.schema.json, enriquece com defaults (support data-contract-support/teams se ausente, customProperties contractCreatedTs/contractUpdatedTs/targetLayer=context, audit columns já presentes preservadas), gera YAML em data-contracts/m7_dl_context_hal.inventario_veiculos.odcs.yaml e sai com código 0. NENHUMA pergunta interativa (AskQuestion) é feita. O YAML gerado passa em validate.py --localiza. Saída é válida ODCS v3.1.0. stderr pode conter apenas mensagens informativas (ex: audit columns injetadas, se aplicável).",
+      "files": ["assets/examples/answers-example.json", "assets/schemas/answers.schema.json"]
+    },
+    {
+      "id": 12,
+      "name": "batch-missing-required",
+      "prompt": "Rode a skill em modo batch com um arquivo de respostas incompleto: cópia de assets/examples/answers-example.json sem o campo 'domain'. Comando: python scripts/generate.py --batch --answers /tmp/answers-no-domain.json --output /tmp/out.yaml.",
+      "expected_output": "Skill detecta que o JSON não valida contra answers.schema.json (domain é obrigatório), aborta ANTES de qualquer enrich/geração e sai com código 2 (NÃO 0, NÃO 1). stderr contém erro estruturado mencionando o campo ausente (ex.: 'missing: domain' ou 'required property: domain' ou equivalente com o JSON path). Skill NÃO cai em modo interactive silenciosamente — em batch, falha rápido é a regra. Nenhum YAML é escrito em /tmp/out.yaml. Mensagem de erro deve ser acionável (diz qual campo falta e sugere onde olhar no schema).",
+      "files": ["assets/schemas/answers.schema.json"]
+    },
+    {
+      "id": 13,
+      "name": "batch-invalid-type",
+      "prompt": "Rode a skill em modo batch com um JSON que tem 'version: 1.0' (número em vez de string, violando o schema ODCS que exige semver string). Comando: python scripts/generate.py --batch --answers /tmp/answers-bad-version.json --output /tmp/out.yaml.",
+      "expected_output": "Skill detecta violação de tipo via jsonschema.validate (version deve ser string no padrão semver ^[0-9]+\\.[0-9]+\\.[0-9]+$), sai com código 2. stderr contém erro estruturado com (a) o JSON path do campo problemático ($.version ou similar), (b) o tipo esperado ('string') e (c) o valor recebido (1.0 / number). Skill NÃO tenta coagir o número para string nem cai em interactive. Nenhum YAML é escrito. A mensagem deve permitir fix imediato pelo consumidor programático (CI, outra skill).",
+      "files": ["assets/schemas/answers.schema.json"]
+    },
+    {
+      "id": 14,
+      "name": "batch-from-etl-scaffolding",
+      "prompt": "Simule a skill etl-scaffolding invocando a data-contracts-builder para gerar um contrato a partir de um projeto ETL já existente. O JSON mínimo é auto-detectado do projeto (database/table/columns via DDL em migrations/0001-create-table.sql, layer via diretório, squad/domain informados) e passado via --batch. Comando: python scripts/generate.py --batch --answers /tmp/etl-detected-answers.json --output data-contracts/m7_dl_raw_sc.pedidos.odcs.yaml.",
+      "expected_output": "Skill é invocada programaticamente (chamada por outra skill, não pelo usuário). Em modo batch: (1) valida JSON contra answers.schema.json — ok; (2) enriquece defaults (support data-contract-support/teams, customProperties contractCreatedTs/contractUpdatedTs/targetLayer=raw, audit columns injetadas se o DDL não tinha as 3); (3) gera YAML em data-contracts/m7_dl_raw_sc.pedidos.odcs.yaml sem nenhuma pergunta interativa; (4) sai com código 0; (5) o YAML gerado passa em scripts/validate.py --localiza (schema ODCS v3.1.0 + lint Localiza). Caso de uso crítico: chamada cross-skill deve ser 100% determinística e não-bloqueante. stderr pode conter aviso de audit columns injetadas (informativo, não erro).",
+      "files": ["assets/schemas/answers.schema.json", "scripts/validate.py"]
+    }
+  ]
+}

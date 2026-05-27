@@ -1,0 +1,96 @@
+import os
+import shutil
+import sys
+
+import pytest
+from _pytest.tmpdir import TempPathFactory
+from pyspark.sql import SparkSession
+
+from {{ lib_name }}.args import Args
+from {{ lib_name }}.config import ETLConfig
+
+
+@pytest.fixture(scope="session")
+def spark(tmp_path_factory: TempPathFactory) -> SparkSession:
+    """Configure and create the Spark session for all tests.
+
+    Creates isolated Hadoop Iceberg warehouses per layer so cleanup of one
+    catalog cannot corrupt another. Layers follow the team's naming:
+    raw / context / semantic.
+    """
+    warehouse_dir = str(tmp_path_factory.mktemp("warehouse"))
+
+    raw_wh = os.path.join(warehouse_dir, "raw")
+    context_wh = os.path.join(warehouse_dir, "context")
+    semantic_wh = os.path.join(warehouse_dir, "semantic")
+
+    builder = (
+        SparkSession.builder.appName("{{ job_name }}-tests")
+        .config(
+            "spark.sql.extensions",
+            "org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions",
+        )
+        .config("spark.sql.catalogImplementation", "in-memory")
+        .config("spark.sql.catalog.raw", "org.apache.iceberg.spark.SparkCatalog")
+        .config("spark.sql.catalog.raw.type", "hadoop")
+        .config("spark.sql.catalog.raw.warehouse", raw_wh)
+        .config("spark.sql.catalog.context", "org.apache.iceberg.spark.SparkCatalog")
+        .config("spark.sql.catalog.context.type", "hadoop")
+        .config("spark.sql.catalog.context.warehouse", context_wh)
+        .config("spark.sql.catalog.semantic", "org.apache.iceberg.spark.SparkCatalog")
+        .config("spark.sql.catalog.semantic.type", "hadoop")
+        .config("spark.sql.catalog.semantic.warehouse", semantic_wh)
+        .config("spark.sql.catalog.DataLakeCatalog", "org.apache.iceberg.spark.SparkCatalog")
+        .config("spark.sql.catalog.DataLakeCatalog.type", "hadoop")
+        .config("spark.sql.catalog.DataLakeCatalog.warehouse", os.path.join(warehouse_dir, "datalake"))
+        .config("spark.sql.shuffle.partitions", 5)
+        .config("spark.default.parallelism", 9)
+        .config("spark.rdd.compress", False)
+        .config("spark.shuffle.compress", False)
+        .config("spark.ui.enabled", False)
+        .config("spark.ui.showConsoleProgress", False)
+    )
+
+    yield builder.getOrCreate()
+    shutil.rmtree(warehouse_dir, ignore_errors=True)
+
+
+@pytest.fixture
+def sample_args(monkeypatch):
+    test_args = ["script.py"]
+    monkeypatch.setattr(sys, "argv", test_args)
+    return Args.parse()
+
+
+@pytest.fixture
+def sample_config(sample_args):
+    return ETLConfig.from_args(
+        args=sample_args,
+        layer="context",
+        squad="test_squad",
+        database_name="test_db",
+        table_name="test_table",
+    )
+
+
+@pytest.fixture(autouse=True)
+def cleanup_tables(spark: SparkSession):
+    yield
+    for catalog in ("raw", "context", "semantic", "DataLakeCatalog"):
+        for ns in ("test_db",):
+            try:
+                for row in spark.sql(f"SHOW TABLES IN {catalog}.{ns}").collect():
+                    spark.sql(f"DROP TABLE IF EXISTS {catalog}.{ns}.{row.tableName}")
+                spark.sql(f"DROP NAMESPACE IF EXISTS {catalog}.{ns}")
+            except Exception:
+                pass
+    try:
+        for table in spark.catalog.listTables():
+            if table.isTemporary:
+                spark.catalog.dropTempView(table.name)
+    except Exception:
+        pass
+    try:
+        spark.catalog.clearCache()
+    except Exception:
+        pass

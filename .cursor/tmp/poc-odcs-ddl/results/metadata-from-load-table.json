@@ -1,0 +1,15 @@
+{
+  "metadata_location": "s3://m7-us-east-1-context-layer-hml/poc/contract_driven_test/metadata/00000-eb0b885a-7358-45a8-8f59-346ed1ce2bad.metadata.json",
+  "format_version": 2,
+  "table_uuid": "d3987efb-b373-4b1c-9e99-b9f5422601a3",
+  "properties": {
+    "s3.region": "us-east-1",
+    "write.merge.mode": "merge-on-read",
+    "write.delete.mode": "merge-on-read",
+    "write.update.mode": "merge-on-read",
+    "write.target-file-size-bytes": "33554432",
+    "write.distribution-mode": "hash",
+    "write_compression": "zstd",
+    "commit.retry.num-retries": "4"
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "contract": "/home/brugnaroto/Documents/workspace/dev/sdd-data-engineering/.cursor/tmp/poc-odcs-ddl/contracts/poc_table.v1.odcs.yaml",
+  "snapshot_kind": "post_create_pyiceberg_load_table",
+  "iceberg_metadata": {
+    "identifier": [
+      "m7_dl_context_ds",
+      "contract_driven_test"
+    ],
+    "metadata_location": "s3://m7-us-east-1-context-layer-hml/poc/contract_driven_test/metadata/00000-eb0b885a-7358-45a8-8f59-346ed1ce2bad.metadata.json",
+    "format_version": 2,
+    "location": "s3://m7-us-east-1-context-layer-hml/poc/contract_driven_test",
+    "table_uuid": "d3987efb-b373-4b1c-9e99-b9f5422601a3",
+    "current_schema_id": 0,
+    "default_spec_id": 0,
+    "properties": {
+      "s3.region": "us-east-1",
+      "write.merge.mode": "merge-on-read",
+      "write.delete.mode": "merge-on-read",
+      "write.update.mode": "merge-on-read",
+      "write.target-file-size-bytes": "33554432",
+      "write.distribution-mode": "hash",
+      "write_compression": "zstd",
+      "commit.retry.num-retries": "4"
+    },
+    "partition_specs": [
+      {
+        "spec-id": 0,
+        "fields": [
+          {
+            "source-id": 2,
+            "field-id": 1000,
+            "transform": "day",
+            "name": "position_date_day"
+          }
+        ]
+      }
+    ],
+    "schemas_summary": [
+      {
+        "schema_id": 0,
+        "field_names": [
+          "vehicle_id",
+          "position_date",
+          "recorded_at",
+          "odometer_km",
+          "latitude",
+          "longitude",
+          "dl_applied_by"
+        ]
+      }
+    ]
+  },
+  "validation": {
+    "p2_format_version_and_tblproperties_ok": true,
+    "errors": []
+  }
+}

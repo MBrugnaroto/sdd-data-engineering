@@ -1,0 +1,46 @@
+{% if include_schema_evolution %}import sys
+from pathlib import Path
+
+from ..config import ETLConfig
+from .logging import get_logger
+
+logger = get_logger(__name__)
+
+
+def run_schema_evolution(config: ETLConfig) -> None:
+    """Run DDL migrations against the target Iceberg table.
+
+    In DEV environments, migrations are read from the local filesystem
+    relative to the entry-point script.  In non-DEV environments they are
+    extracted from ``/tmp/migrations.zip`` (deployed alongside the job).
+    """
+    from atlas.schema_evolution import SchemaEvolution
+
+    schemas_path = f"{Path(sys.argv[0]).resolve().parent.parent}/migrations"
+    if (config.env or "").upper() != "DEV":
+        import zipfile
+
+        logger.warning(
+            "Non-DEV environment detected (%s). Extracting migrations from "
+            "/tmp/migrations.zip.",
+            config.env,
+        )
+
+        schemas_path = "/tmp/migrations"
+        with zipfile.ZipFile("/tmp/migrations.zip", "r") as zip_ref:
+            zip_ref.extractall("/tmp/")
+
+    logger.info(
+        "Running schema evolution for %s.%s from %s",
+        config.database_name,
+        config.table_name,
+        schemas_path,
+    )
+
+    SchemaEvolution(
+        environment=config.env,
+        applied_by=config.applied_by,
+        applied_from="AWS Glue Python Shell Job",
+        schemas_path=schemas_path,
+    ).evolve_table_schema(database_name=config.database_name, table_name=config.table_name)
+{% endif %}

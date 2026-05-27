@@ -1,0 +1,446 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://localiza.com/m7-ds/skills/data-contracts-builder/answers.schema.json",
+  "title": "Data Contracts Builder — answers.json",
+  "description": "JSON Schema for the answers payload consumed by `generate.py` (interactive and batch modes) of the `data-contracts-builder` skill. Validates the Localiza M7-DS questionnaire output BEFORE enrichment/rendering, so batch mode can fail fast on missing or malformed fields instead of silently falling back to interactive.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "database_name",
+    "table_name",
+    "squad",
+    "layer",
+    "domain",
+    "description",
+    "schema",
+    "team",
+    "slaProperties"
+  ],
+  "properties": {
+    "database_name": {
+      "type": "string",
+      "description": "Physical database name in Glue/Iceberg. Localiza default convention is `m7_dl_{layer}_{domain}` (see `kb/platform-patterns/`). Set `legacyPattern: true` at the top level to bypass the pattern check for pre-convention tables."
+    },
+    "table_name": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "description": "Physical table name. Must be snake_case lowercase starting with a letter."
+    },
+    "squad": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-z0-9]+(/[a-z0-9]+)+$",
+      "description": "Squad path used to derive the S3 prefix (e.g., `ll/ds/sp/hal`). At least two segments, slash-separated, lowercase. `team.name` is a SINGLE segment of this path — never the full path."
+    },
+    "layer": {
+      "type": "string",
+      "enum": [
+        "raw",
+        "context",
+        "semantic",
+        "bronze",
+        "silver",
+        "gold"
+      ],
+      "description": "Target Data Lake layer. `bronze`/`silver`/`gold` are accepted as aliases for `raw`/`context`/`semantic` (normalized by `generate.py`)."
+    },
+    "domain": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "description": "Business domain (e.g., `hal`, `seminovos`, `rac`). Editorial decision — the agent MUST have asked the user; the skill does NOT derive `domain` from the squad path anymore."
+    },
+    "legacyPattern": {
+      "type": "boolean",
+      "default": false,
+      "description": "Set to `true` to bypass the `database_name` pattern check for pre-M7-DS-convention tables. Should only be used for retrofit scenarios with explicit human approval."
+    },
+    "tenant": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Optional ODCS tenant (usually `localiza` or a specific BU). Used as a namespace input for the deterministic UUIDv5 contract id."
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+(-[A-Za-z0-9.-]+)?(\\+[A-Za-z0-9.-]+)?$",
+      "description": "Semver string. Defaults to `1.0.0` when absent. MUST be a string — numeric values like `1.0` are invalid here."
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "proposed",
+        "draft",
+        "active",
+        "deprecated",
+        "retired"
+      ],
+      "default": "draft",
+      "description": "ODCS lifecycle status."
+    },
+    "description": {
+      "type": "object",
+      "required": [
+        "purpose"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "purpose": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Why this dataset exists. Required by the Localiza lint."
+        },
+        "limitations": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "usage": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Free-form taxonomy tags."
+    },
+    "schema": {
+      "type": "array",
+      "minItems": 1,
+      "description": "ODCS schema objects. At least one object is required. Audit columns (`dl_created_at`, `dl_updated_at`, `dl_applied_by`) are auto-injected by `generate.py` when missing — they do NOT need to be listed here.",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "logicalType",
+          "physicalType",
+          "description",
+          "properties"
+        ],
+        "additionalProperties": true,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "logicalType": {
+            "type": "string"
+          },
+          "physicalType": {
+            "type": "string"
+          },
+          "physicalName": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "dataGranularityDescription": {
+            "type": "string",
+            "description": "Grain of the object (e.g., 'one row per vehicle per day'). Required by the Localiza lint."
+          },
+          "properties": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "name",
+                "logicalType",
+                "physicalType",
+                "description"
+              ],
+              "additionalProperties": true,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^[a-z_][a-z0-9_]*$"
+                },
+                "logicalType": {
+                  "type": "string"
+                },
+                "physicalType": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "required": {
+                  "type": "boolean"
+                },
+                "primaryKey": {
+                  "type": "boolean"
+                },
+                "primaryKeyPosition": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "partitioned": {
+                  "type": "boolean"
+                },
+                "partitionKeyPosition": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "quality": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          },
+          "quality": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "servers": {
+      "type": "array",
+      "description": "Optional server list. If omitted, the skill derives a default Glue server from `squad`, `layer`, `database_name` and `table_name`.",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "server",
+          "type"
+        ],
+        "additionalProperties": true,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "server": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "environment": {
+            "type": "string"
+          },
+          "account": {
+            "type": "string"
+          },
+          "database": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "format": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "support": {
+      "type": "array",
+      "description": "Optional. When omitted, the skill injects the default Localiza support channel (`data-contract-support` on Teams).",
+      "items": {
+        "type": "object",
+        "required": [
+          "channel",
+          "tool",
+          "description"
+        ],
+        "additionalProperties": true,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "channel": {
+            "type": "string",
+            "minLength": 1
+          },
+          "tool": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "scope": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "roles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true
+      }
+    },
+    "price": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": true,
+      "description": "Optional ODCS `price` block."
+    },
+    "references": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "description": "Optional `authoritativeDefinitions` / external references."
+    },
+    "team": {
+      "type": "object",
+      "required": [
+        "name",
+        "businessOwner",
+        "technicalOwner"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-z0-9]+$",
+          "description": "Single segment of the squad path (e.g., `hal`, `ds`, `ll`). MUST NOT contain `/`, `-`, `.` or `_` — those indicate the full squad path was pasted here by mistake."
+        },
+        "description": {
+          "type": "string",
+          "description": "Short description of the squad's responsibility."
+        },
+        "businessOwner": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^.+<[^@\\s]+@[^@\\s]+\\.[^@\\s]+>$",
+          "description": "Business owner in the format `Nome Sobrenome <email@localiza.com>`. Moved to `team.customProperties.businessOwner` by `generate.py`."
+        },
+        "technicalOwner": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^.+<[^@\\s]+@[^@\\s]+\\.[^@\\s]+>$",
+          "description": "Technical owner in the format `Nome Sobrenome <email@localiza.com>`. Moved to `team.customProperties.technicalOwner` by `generate.py`."
+        },
+        "members": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "description": "Optional team members list."
+        }
+      }
+    },
+    "slaProperties": {
+      "type": "array",
+      "minItems": 1,
+      "description": "At least one SLA property is required by the Localiza lint. Typical properties: `frequency`, `latency`, `retention`, `availability`.",
+      "items": {
+        "type": "object",
+        "required": [
+          "property",
+          "value",
+          "unit"
+        ],
+        "additionalProperties": true,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "property": {
+            "type": "string",
+            "minLength": 1
+          },
+          "value": {
+            "type": [
+              "number",
+              "integer",
+              "string"
+            ]
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 1
+          },
+          "element": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "customProperties": {
+      "type": "array",
+      "description": "Optional extra custom properties. The skill always appends `contractCreatedTs`, `contractUpdatedTs` and `targetLayer` during enrichment.",
+      "items": {
+        "type": "object",
+        "required": [
+          "property",
+          "value"
+        ],
+        "additionalProperties": true,
+        "properties": {
+          "property": {
+            "type": "string",
+            "minLength": 1
+          },
+          "value": {},
+          "description": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "description": "Localiza database naming convention. Enforced unless `legacyPattern: true`.",
+      "if": {
+        "not": {
+          "properties": {
+            "legacyPattern": {
+              "const": true
+            }
+          },
+          "required": [
+            "legacyPattern"
+          ]
+        }
+      },
+      "then": {
+        "properties": {
+          "database_name": {
+            "pattern": "^m7_dl_(raw|context|semantic)_[a-z][a-z0-9_]*$"
+          }
+        }
+      }
+    }
+  ]
+}

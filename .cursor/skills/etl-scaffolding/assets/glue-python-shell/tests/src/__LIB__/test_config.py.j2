@@ -1,0 +1,41 @@
+from datetime import date
+
+import pytest
+
+from {{ lib_name }}.args import Args
+from {{ lib_name }}.config import ETLConfig
+
+
+@pytest.fixture
+def base_args():
+    return Args(start_date=date(2026, 4, 1), end_date=date(2026, 4, 3), env="dev", evolve_schema=False)
+
+
+def test_from_args_basic(base_args):
+    cfg = ETLConfig.from_args(args=base_args, layer="context", squad="sq", database_name="db", table_name="tb")
+    assert cfg.layer == "context"
+
+
+def test_source_layer_semantic(base_args):
+    cfg = ETLConfig.from_args(args=base_args, layer="semantic", squad="sq", database_name="db", table_name="tb")
+    assert cfg.source_layer == "context"
+
+
+def test_output_bucket_uses_s3_scheme(base_args):
+    cfg = ETLConfig.from_args(args=base_args, layer="context", squad="sq", database_name="db", table_name="tb")
+    assert cfg.output_bucket.startswith("s3://")
+    assert cfg.output_bucket == "s3://m7-us-east-1-context-zone-hml/sq"
+
+
+def test_output_bucket_prod():
+    args = Args(start_date=date(2026, 1, 1), end_date=date(2026, 1, 1), env="prod", evolve_schema=False)
+    cfg = ETLConfig.from_args(args=args, layer="semantic", squad="sq", database_name="db", table_name="tb")
+    assert cfg.output_bucket == "s3://m7-us-east-1-semantic-zone/sq"
+
+
+def test_year_month_day(base_args):
+    cfg = ETLConfig.from_args(args=base_args, layer="context", squad="sq", database_name="db", table_name="tb")
+    cfg.new_consolidation(date(2026, 1, 5))
+    assert cfg.year == "2026"
+    assert cfg.month == "01"
+    assert cfg.day == "05"

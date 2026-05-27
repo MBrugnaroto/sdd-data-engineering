@@ -1,0 +1,71 @@
+{
+  "database_name": "m7_dl_semantic_fleet",
+  "table_name": "vehicle_last_position",
+  "squad": "ll/ds/fleet",
+  "layer": "semantic",
+  "domain": "fleet",
+  "version": "1.0.0",
+  "status": "draft",
+  "description": {
+    "purpose": "Snapshot diário (D-1) da última posição conhecida por veículo da frota, consultável em O(1) por vehicleid para BI, API operacional e análises de frota.",
+    "usage": "Consulta direta via Athena (BI/QuickSight), lookup O(1) por vehicleid via API interna, e join em dashboards de frota como ponto focal do presente.",
+    "limitations": "Snapshot (não histórico); não há SCD2; depende da partição D-1 da raw Kafka positions estar completa."
+  },
+  "tags": ["fleet", "semantic", "snapshot", "iceberg"],
+  "schema": [
+    {
+      "id": "vehicle_last_position_tbl",
+      "name": "vehicle_last_position",
+      "physicalName": "vehicle_last_position",
+      "logicalType": "object",
+      "physicalType": "table",
+      "description": "Snapshot diário (D-1) da última posição conhecida por veículo da frota.",
+      "dataGranularityDescription": "Uma linha por vehicleid representando a última posição conhecida (snapshot corrente, nunca mais de 1 linha por vehicleid).",
+      "properties": [
+        {"id": "vehicleid_prop", "name": "vehicleid", "logicalType": "string", "physicalType": "string", "description": "Identificador canônico do veículo (chave primária do gold).", "required": true, "primaryKey": true, "primaryKeyPosition": 1, "partitioned": true, "partitionKeyPosition": 1},
+        {"id": "vehiclesocialname_prop", "name": "vehiclesocialname", "logicalType": "string", "physicalType": "string", "description": "Razão social ou nome associado ao veículo.", "required": false},
+        {"id": "nickname_prop", "name": "nickname", "logicalType": "string", "physicalType": "string", "description": "Apelido operacional do veículo.", "required": false},
+        {"id": "vehiclevin_prop", "name": "vehiclevin", "logicalType": "string", "physicalType": "string", "description": "VIN (chassis) do veículo.", "required": false},
+        {"id": "customerid_prop", "name": "customerid", "logicalType": "string", "physicalType": "string", "description": "Identificador do cliente responsável pelo veículo.", "required": false},
+        {"id": "customername_prop", "name": "customername", "logicalType": "string", "physicalType": "string", "description": "Nome do cliente responsável pelo veículo.", "required": false},
+        {"id": "payerid_prop", "name": "payerid", "logicalType": "string", "physicalType": "string", "description": "Identificador do pagador associado ao veículo.", "required": false},
+        {"id": "responsibledriverid_prop", "name": "responsibledriverid", "logicalType": "string", "physicalType": "string", "description": "Identificador do motorista responsável pelo veículo.", "required": false},
+        {"id": "responsibledrivername_prop", "name": "responsibledrivername", "logicalType": "string", "physicalType": "string", "description": "Nome do motorista responsável pelo veículo.", "required": false},
+        {"id": "latitude_prop", "name": "latitude", "logicalType": "number", "physicalType": "decimal(9,6)", "description": "Latitude da última posição conhecida (graus decimais, WGS84).", "required": false},
+        {"id": "longitude_prop", "name": "longitude", "logicalType": "number", "physicalType": "decimal(9,6)", "description": "Longitude da última posição conhecida (graus decimais, WGS84).", "required": false},
+        {"id": "altitude_prop", "name": "altitude", "logicalType": "number", "physicalType": "decimal(10,2)", "description": "Altitude da última posição conhecida (metros).", "required": false},
+        {"id": "speed_prop", "name": "speed", "logicalType": "number", "physicalType": "decimal(7,2)", "description": "Velocidade instantânea do veículo na última posição (km/h).", "required": false},
+        {"id": "direction_prop", "name": "direction", "logicalType": "integer", "physicalType": "int", "description": "Heading do veículo na última posição (0-359 graus).", "required": false},
+        {"id": "positionvalid_prop", "name": "positionvalid", "logicalType": "boolean", "physicalType": "boolean", "description": "Flag informativa indicando se a posição foi considerada válida pelo telemetry; não usado como filtro.", "required": false},
+        {"id": "frommemory_prop", "name": "frommemory", "logicalType": "boolean", "physicalType": "boolean", "description": "Flag informativa indicando se a posição veio de cache/memória do dispositivo; não usado como filtro.", "required": false},
+        {"id": "positiondate_prop", "name": "positiondate", "logicalType": "timestamp", "physicalType": "timestamp", "description": "Timestamp canônico da posição (chave de ordenação do MERGE e guarda de monotonicidade).", "required": true},
+        {"id": "gpsdate_prop", "name": "gpsdate", "logicalType": "timestamp", "physicalType": "timestamp", "description": "Timestamp do GPS reportado pelo telemetry.", "required": false},
+        {"id": "arrivaldate_prop", "name": "arrivaldate", "logicalType": "timestamp", "physicalType": "timestamp", "description": "Timestamp de chegada do evento na plataforma Kafka.", "required": false},
+        {"id": "ignition_on_prop", "name": "ignition_on", "logicalType": "boolean", "physicalType": "boolean", "description": "Estado de ignição do veículo na última posição (flatten de inputs.ignition da raw).", "required": false},
+        {"id": "block_prop", "name": "block", "logicalType": "boolean", "physicalType": "boolean", "description": "Estado do bloqueio remoto do veículo.", "required": false},
+        {"id": "totalodometer_prop", "name": "totalodometer", "logicalType": "number", "physicalType": "decimal(14,2)", "description": "Hodômetro total acumulado do veículo (km).", "required": false},
+        {"id": "totalhourmeter_prop", "name": "totalhourmeter", "logicalType": "number", "physicalType": "decimal(14,2)", "description": "Horímetro total acumulado do veículo (horas).", "required": false},
+        {"id": "satellites_prop", "name": "satellites", "logicalType": "integer", "physicalType": "int", "description": "Número de satélites capturados na leitura GPS.", "required": false},
+        {"id": "hdop_prop", "name": "hdop", "logicalType": "number", "physicalType": "decimal(5,2)", "description": "HDOP (Horizontal Dilution of Precision) da leitura GPS; menor = melhor.", "required": false},
+        {"id": "source_partition_prop", "name": "source_partition", "logicalType": "string", "physicalType": "string", "description": "Auditoria: string year=YYYY/month=MM/day=DD da partição Hive de origem na raw.", "required": true},
+        {"id": "dat_referencia_prop", "name": "dat_referencia", "logicalType": "date", "physicalType": "date", "description": "Auditoria: data D-1 processada pelo run (permite filtro por data de referência).", "required": true},
+        {"id": "dat_carga_prop", "name": "dat_carga", "logicalType": "timestamp", "physicalType": "timestamp", "description": "Auditoria: timestamp do run do job (idêntico para todas as linhas gravadas no mesmo run).", "required": true}
+      ],
+      "quality": [
+        {"id": "rowcount_sanity_min", "metric": "rowCount", "dimension": "completeness", "description": "Sanity check: contagem mínima de 50k veículos.", "mustBeGreaterThan": 50000, "unit": "rows"},
+        {"id": "rowcount_sanity_max", "metric": "rowCount", "dimension": "completeness", "description": "Sanity check: contagem máxima de 1M veículos.", "mustBeLessThan": 1000000, "unit": "rows"}
+      ]
+    }
+  ],
+  "team": {
+    "name": "ds",
+    "description": "Squad IoT Data Stream — responsável pelos dados de frota na plataforma M7-DS.",
+    "businessOwner": "Mateus Brugnaroto <mateus.brugnaroto@localiza.com>",
+    "technicalOwner": "Mateus Brugnaroto <mateus.brugnaroto@localiza.com>"
+  },
+  "slaProperties": [
+    {"id": "main_frequency", "property": "frequency", "value": 1, "unit": "d", "element": "vehicle_last_position.dat_referencia"},
+    {"id": "main_latency", "property": "latency", "value": 5, "unit": "h", "element": "vehicle_last_position.dat_carga"},
+    {"id": "max_staleness", "property": "retention", "value": 2, "unit": "d", "element": "vehicle_last_position.dat_referencia"}
+  ]
+}

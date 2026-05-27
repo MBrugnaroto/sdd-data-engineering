@@ -1,0 +1,9 @@
+Skill: kb-creator
+Marker (substring matched in tool inputs): kb-creator
+Project root: /home/brugnaroto/Documents/workspace/dev/sdd-data-engineering
+Results: 5/5 passed
+  [PASS] rate=2/2 expected=True: quero documentar padrões de retry em Lambda — temos 3 squads reinventa
+  [PASS] rate=2/2 expected=True: preciso de um KB sobre custos de Athena — particionamento, projection,
+  [PASS] rate=2/2 expected=True: criar documentação sobre Iceberg branching — a squad do hal tá usando 
+  [PASS] rate=0/2 expected=False: quero gerar código boilerplate pra um ETL Glue com bronze/silver/gold,
+  [PASS] rate=2/2 expected=True: documentar convenções de naming de buckets da Localiza — a gente tem m

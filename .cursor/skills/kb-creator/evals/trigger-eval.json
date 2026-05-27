@@ -1,0 +1,22 @@
+[
+  {
+    "query": "quero documentar padrões de retry em Lambda — temos 3 squads reinventando a roda e cada um trata DLQ de um jeito diferente. preciso de um lugar pra consolidar isso com exemplos de código, idempotency key, e quando usar SQS redrive vs step functions.",
+    "should_trigger": true
+  },
+  {
+    "query": "preciso de um KB sobre custos de Athena — particionamento, projection, query result reuse, workgroups com limite de bytes scanned. nenhum squad tem essa referência hoje, todo mundo pergunta no slack toda semana.",
+    "should_trigger": true
+  },
+  {
+    "query": "criar documentação sobre Iceberg branching — a squad do hal tá usando pra experimentar migrations sem bloquear a main branch, mas ninguém mais sabe quando usar. quero consolidar o aprendizado.",
+    "should_trigger": true
+  },
+  {
+    "query": "quero gerar código boilerplate pra um ETL Glue com bronze/silver/gold, com migrations SQL, conftest pytest, CodeBuild buildspec e 3 jobs exemplo.",
+    "should_trigger": false
+  },
+  {
+    "query": "documentar convenções de naming de buckets da Localiza — a gente tem m7-{region}-{layer}-layer-{env} mas ninguém sabe de cor, e as squads novas perguntam isso toda onboarding. também preciso documentar o padrão de colunas dl_applied_by/dl_created_at/dl_updated_at em todas as tabelas, e o formato de squad ll/ds/sp/hal.",
+    "should_trigger": true
+  }
+]

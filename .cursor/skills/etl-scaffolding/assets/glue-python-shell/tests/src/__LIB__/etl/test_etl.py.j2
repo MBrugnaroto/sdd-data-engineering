@@ -1,0 +1,72 @@
+{% if engine == "polars" %}from datetime import date
+from unittest.mock import MagicMock, patch
+
+import pytest
+
+from {{ lib_name }}.args import Args
+from {{ lib_name }}.config import ETLConfig
+from {{ lib_name }}.etl.extract import Extract
+from {{ lib_name }}.etl.load import Load
+from {{ lib_name }}.etl.transform import Transform
+
+
+@pytest.fixture
+def config():
+    args = Args(start_date=date(2026, 4, 17), end_date=date(2026, 4, 17), env="dev", evolve_schema=False)
+    return ETLConfig.from_args(args=args, layer="context", squad="sq", database_name="db", table_name="tb")
+
+
+def test_extract_post_init_partition(config):
+    ex = Extract(config=config)
+    assert "year=2026" in ex.daily_partition_clause
+    assert "month=04" in ex.daily_partition_clause
+    assert "day=17" in ex.daily_partition_clause
+
+
+def test_extract_get_data_raises(config):
+    ex = Extract(config=config)
+    with pytest.raises(NotImplementedError):
+        ex.get_data()
+
+
+def test_extract_run_query_reads_s3(config):
+    fake_df = MagicMock()
+    with patch("{{ lib_name }}.etl.extract.pl") as pl_mock:
+        pl_mock.read_parquet.return_value = fake_df
+        ex = Extract(config=config)
+        result = ex._run_query("s3://b/k")
+        assert result is fake_df
+        pl_mock.read_parquet.assert_called_once_with("s3://b/k")
+
+
+def test_extract_run_query_applies_filters(config):
+    fake_df = MagicMock()
+    fake_df.filter.return_value = fake_df
+    with patch("{{ lib_name }}.etl.extract.pl") as pl_mock:
+        pl_mock.read_parquet.return_value = fake_df
+        ex = Extract(config=config)
+        ex._run_query("s3://b/k", filters={"status": "ok"})
+        assert fake_df.filter.called
+
+
+def test_transform_skeleton(config):
+    t = Transform(config=config)
+    assert t.config is config
+
+
+def test_load_skeleton(config):
+    load = Load(config=config)
+    assert load.config is config
+{% elif engine == "athena" %}
+from unittest.mock import patch
+
+import pytest
+
+
+def test_handler_run_not_implemented(sample_config):
+    from {{ lib_name }}.etl.handler import run
+
+    with patch("{{ lib_name }}.etl.handler.boto3"):
+        with pytest.raises(NotImplementedError):
+            run(sample_config)
+{% endif %}

@@ -1,0 +1,37 @@
+import pytest
+
+from {{ lib_name }}.utils.exceptions import (
+    APIConnectionError,
+    DataQualityError,
+    DataValidationError,
+    ETLException,
+    ExternalSystemError,
+    S3AccessError,
+    SchemaValidationError,
+)
+
+
+def test_etl_exception_is_base():
+    assert issubclass(DataValidationError, ETLException)
+    assert issubclass(ExternalSystemError, ETLException)
+
+
+def test_schema_validation_error_message():
+    err = SchemaValidationError(expected_schema="a INT", actual_schema="a STRING")
+    assert err.expected == "a INT"
+    assert err.actual == "a STRING"
+    assert "Expected: a INT" in str(err)
+
+
+def test_data_quality_error_fields():
+    err = DataQualityError(metric="completeness", expected=0.95, actual=0.80)
+    assert err.metric == "completeness"
+    assert err.expected == 0.95
+    assert err.actual == 0.80
+
+
+def test_raise_hierarchy():
+    with pytest.raises(ETLException):
+        raise APIConnectionError("boom")
+    with pytest.raises(ExternalSystemError):
+        raise S3AccessError("boom")

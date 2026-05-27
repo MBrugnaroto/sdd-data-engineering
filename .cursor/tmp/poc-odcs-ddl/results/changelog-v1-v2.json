@@ -1,0 +1,98 @@
+{
+  "v1": "contracts/poc_table.v1.odcs.yaml",
+  "v2": "contracts/poc_table.v2.odcs.yaml",
+  "summary": [
+    {
+      "path": "description",
+      "type": "updated",
+      "old_value": null,
+      "new_value": null
+    },
+    {
+      "path": "id",
+      "type": "updated",
+      "old_value": null,
+      "new_value": null
+    },
+    {
+      "path": "name",
+      "type": "updated",
+      "old_value": null,
+      "new_value": null
+    },
+    {
+      "path": "schema.contract_driven_test.properties.speed_kmh",
+      "type": "added",
+      "old_value": null,
+      "new_value": null
+    },
+    {
+      "path": "version",
+      "type": "updated",
+      "old_value": null,
+      "new_value": null
+    }
+  ],
+  "entries": [
+    {
+      "path": "description.purpose",
+      "type": "updated",
+      "old_value": "Tabela Iceberg de baixo risco para POC: contrato ODCS como fonte da verdade para DDL (partição, TBLPROPERTIES, format-version, localização S3).\n",
+      "new_value": "Evolução do contrato v1: mesma tabela Iceberg com coluna opcional speed_kmh para validar changelog → ALTER via PyIceberg na POC.\n"
+    },
+    {
+      "path": "id",
+      "type": "updated",
+      "old_value": "4e619fc8-ec0c-5ff5-b72d-561b7fb194c5",
+      "new_value": "4e619fc8-ec0c-5ff5-b72d-561b7fb194c6"
+    },
+    {
+      "path": "name",
+      "type": "updated",
+      "old_value": "m7_dl_context_poc_contract_driven_test_v1",
+      "new_value": "m7_dl_context_poc_contract_driven_test_v2"
+    },
+    {
+      "path": "schema.contract_driven_test.properties.speed_kmh",
+      "type": "added",
+      "old_value": null,
+      "new_value": null
+    },
+    {
+      "path": "schema.contract_driven_test.properties.speed_kmh.description",
+      "type": "added",
+      "old_value": null,
+      "new_value": "Velocidade instantânea em km/h (opcional)."
+    },
+    {
+      "path": "schema.contract_driven_test.properties.speed_kmh.id",
+      "type": "added",
+      "old_value": null,
+      "new_value": "speed_kmh_prop"
+    },
+    {
+      "path": "schema.contract_driven_test.properties.speed_kmh.logicalType",
+      "type": "added",
+      "old_value": null,
+      "new_value": "number"
+    },
+    {
+      "path": "schema.contract_driven_test.properties.speed_kmh.physicalType",
+      "type": "added",
+      "old_value": null,
+      "new_value": "double"
+    },
+    {
+      "path": "schema.contract_driven_test.properties.speed_kmh.required",
+      "type": "added",
+      "old_value": null,
+      "new_value": "False"
+    },
+    {
+      "path": "version",
+      "type": "updated",
+      "old_value": "1.0.0",
+      "new_value": "2.0.0"
+    }
+  ]
+}

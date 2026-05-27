@@ -1,0 +1,8 @@
+# POC: ODCS → DDL Iceberg (PyIceberg + Glue Catalog)
+# Python 3.10+ recommended (align with PyIceberg / datacontract-cli)
+
+pyiceberg[glue,pyarrow,s3fs]
+datacontract-cli[athena,iceberg]
+boto3
+pyyaml
+jsonschema

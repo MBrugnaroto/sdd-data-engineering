@@ -1,0 +1,33 @@
+Summary
+[ 1 Added ]  [ 4 Updated ]
+╭─────────┬──────────────────────────────────────────────────╮
+│ Change  │ Field                                            │
+├─────────┼──────────────────────────────────────────────────┤
+│ Updated │ description                                      │
+│ Updated │ id                                               │
+│ Updated │ name                                             │
+│ Added   │ schema.contract_driven_test.properties.speed_kmh │
+│ Updated │ version                                          │
+╰─────────┴──────────────────────────────────────────────────╯
+
+Details
+╭┬──────────────────────────────────────────────┬──────────────┬───────────────╮
+││ Path                                         │ Old Value    │ New Value     │
+├┼──────────────────────────────────────────────┼──────────────┼───────────────┤
+││ description.purpose                          │ Tabela Iceb… │ Evolução do … │
+││                                              │ para POC: c… │ tabela Icebe… │
+││                                              │ fonte da ve… │ opcional spe… │
+││                                              │ (partição, … │ validar chan… │
+││                                              │ format-vers… │ PyIceberg na… │
+││                                              │ S3).         │               │
+││ id                                           │ 4e619fc8-ec… │ 4e619fc8-ec0… │
+││ name                                         │ m7_dl_conte… │ m7_dl_contex… │
+││ schema.contract_driven_test.properties.spee… │              │               │
+││ schema.contract_driven_test.properties.spee… │              │ Velocidade i… │
+││                                              │              │ (opcional).   │
+││ schema.contract_driven_test.properties.spee… │              │ speed_kmh_pr… │
+││ schema.contract_driven_test.properties.spee… │              │ number        │
+││ schema.contract_driven_test.properties.spee… │              │ double        │
+││ schema.contract_driven_test.properties.spee… │              │ False         │
+││ version                                      │ 1.0.0        │ 2.0.0         │
+╰┴──────────────────────────────────────────────┴──────────────┴───────────────╯

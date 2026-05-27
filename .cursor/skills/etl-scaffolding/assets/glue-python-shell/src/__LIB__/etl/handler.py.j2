@@ -1,0 +1,24 @@
+{% if engine == "athena" %}import boto3
+
+from ..config import ETLConfig
+from ..utils.logging import get_logger
+
+logger = get_logger(__name__)
+
+
+def run(config: ETLConfig) -> None:
+    """Execute the ETL via AWS Athena SQL statements.
+
+    Single-file handler (no E/T/L split) since the heavy lifting is
+    pushed down to Athena. Customize the SQL below for your domain.
+
+    TODO: implement one or more ``athena.start_query_execution(...)``
+    calls. Use ``config.database_name``, ``config.table_name``,
+    ``config.year``, ``config.month``, ``config.day`` to parameterise
+    the SQL.
+    """
+    athena = boto3.client("athena")
+    _ = athena  # TODO: remove once used
+
+    raise NotImplementedError("Implement run(config) with your Athena SQL")
+{% endif %}

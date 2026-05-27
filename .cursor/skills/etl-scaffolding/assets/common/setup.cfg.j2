@@ -1,0 +1,26 @@
+[metadata]
+name = {{ project_name }}
+version = 0.0.1
+author = {{ author_name }}
+author_email = {{ author_email }}
+description = {{ project_description }}
+long_description = file: README.md
+long_description_content_type = text/markdown
+classifiers =
+    Programming Language :: Python :: 3
+    License :: OSI Approved :: MIT License
+    Operating System :: OS Independent
+
+[options]
+include_package_data = True
+
+[options.package_data]
+* = *.sql
+
+package_dir=
+    =src
+packages = find:
+[options.packages.find]
+where=src
+
+python_requires = >={% if runtime == "glue-python-shell" %}3.9{% elif runtime == "lambda" %}3.12{% else %}3.11{% endif %}

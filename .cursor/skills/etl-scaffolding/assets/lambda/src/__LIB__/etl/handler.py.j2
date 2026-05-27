@@ -1,0 +1,23 @@
+{% if engine == "athena" %}from typing import Any
+
+import boto3
+
+from ..config import LambdaConfig
+from ..utils.logging import get_logger
+
+logger = get_logger(__name__)
+
+
+def run(config: LambdaConfig, event: dict[str, Any]) -> None:
+    """Execute the ETL via AWS Athena SQL statements.
+
+    Single-file handler (no E/T/L split). Customize for your domain using
+    ``config.database_name``, ``config.table_name``, and the partition
+    fields.  The original ``event`` is also available for per-invocation
+    inputs.
+    """
+    athena = boto3.client("athena")
+    _ = (athena, event)  # TODO: remove once used
+
+    raise NotImplementedError("Implement run(config, event) with your Athena SQL")
+{% endif %}

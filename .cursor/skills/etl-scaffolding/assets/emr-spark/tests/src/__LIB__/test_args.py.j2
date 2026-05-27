@@ -1,0 +1,49 @@
+import sys
+from datetime import date, datetime, timedelta
+
+import pytest
+
+from {{ lib_name }}.args import Args
+
+
+def test_parse_defaults(monkeypatch):
+    monkeypatch.setattr(sys, "argv", ["script.py"])
+    args = Args.parse()
+    assert args.env == "dev"
+    assert args.evolve_schema is False
+    assert args.start_date == (datetime.now() - timedelta(days=1)).date()
+    assert args.end_date == datetime.now().date()
+
+
+def test_parse_custom_dates(monkeypatch):
+    monkeypatch.setattr(sys, "argv", ["script.py", "--start-date", "2026-01-01", "--end-date", "2026-01-02"])
+    args = Args.parse()
+    assert args.start_date == date(2026, 1, 1)
+    assert args.end_date == date(2026, 1, 2)
+
+
+def test_parse_env_flag(monkeypatch):
+    monkeypatch.setattr(sys, "argv", ["script.py", "--env", "prod"])
+    args = Args.parse()
+    assert args.env == "prod"
+
+
+def test_evolve_schema_flag(monkeypatch):
+    monkeypatch.setattr(sys, "argv", ["script.py", "--evolve-schema"])
+    args = Args.parse()
+    assert args.evolve_schema is True
+
+
+def test_ignores_unknown_args(monkeypatch):
+    monkeypatch.setattr(sys, "argv", ["script.py", "--JOB_NAME", "glue-job-123"])
+    args = Args.parse()
+    assert args.env == "dev"
+
+
+def test_invalid_date_range():
+    with pytest.raises(ValueError):
+        Args(start_date=date(2026, 1, 5), end_date=date(2026, 1, 1), env="dev", evolve_schema=False)
+
+
+def test_read_date_format():
+    assert Args._read_date("2026-04-17") == date(2026, 4, 17)

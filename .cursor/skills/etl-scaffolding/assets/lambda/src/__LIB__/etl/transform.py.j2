@@ -1,0 +1,13 @@
+{% if engine == "polars" %}from dataclasses import dataclass
+
+from ..config import LambdaConfig
+
+
+@dataclass
+class Transform:
+    """Transformation stage (Polars).  Skeleton only — implement methods
+    appropriate to your business logic.  Remember audit columns.
+    """
+
+    config: LambdaConfig
+{% endif %}

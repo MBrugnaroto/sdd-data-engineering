@@ -1,0 +1,34 @@
+import os
+
+import pytest
+
+from {{ lib_name }}.config import LambdaConfig
+
+
+@pytest.fixture
+def env_vars(monkeypatch):
+    monkeypatch.setenv("ENV", "dev")
+    monkeypatch.setenv("SQUAD", "{{ squad }}")
+    {% if destination == "iceberg" %}
+    monkeypatch.setenv("LAYER", "{{ layer }}")
+    monkeypatch.setenv("DATABASE_NAME", "{{ database_name }}")
+    monkeypatch.setenv("TABLE_NAME", "{{ table_name }}")
+    {% elif destination == "s3-parquet" %}
+    {% if layer %}monkeypatch.setenv("LAYER", "{{ layer }}"){% endif %}
+    {% if s3_output_prefix %}monkeypatch.setenv("S3_OUTPUT_PREFIX", "{{ s3_output_prefix }}"){% endif %}
+    {% endif %}
+    yield
+
+
+@pytest.fixture
+def sample_event():
+    return {
+        "start_date": "2026-04-17",
+        "end_date": "2026-04-17",
+        "evolve_schema": False,
+    }
+
+
+@pytest.fixture
+def sample_config(env_vars, sample_event):
+    return LambdaConfig.from_event(sample_event)

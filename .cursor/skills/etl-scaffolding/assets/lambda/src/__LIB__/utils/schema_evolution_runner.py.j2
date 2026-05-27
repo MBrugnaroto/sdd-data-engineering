@@ -1,0 +1,33 @@
+{% if include_schema_evolution %}import sys
+from pathlib import Path
+
+from ..config import LambdaConfig
+from .logging import get_logger
+
+logger = get_logger(__name__)
+
+
+def run_schema_evolution(config: LambdaConfig) -> None:
+    """Run DDL migrations against the target Iceberg table.
+
+    Lambda packages bundle the migrations directory inside the zip, so the
+    path is relative to this file's parent-parent-parent (``<zip-root>/migrations``).
+    """
+    from atlas.schema_evolution import SchemaEvolution
+
+    schemas_path = str(Path(__file__).resolve().parents[3] / "migrations")
+
+    logger.info(
+        "Running schema evolution for %s.%s from %s",
+        config.database_name,
+        config.table_name,
+        schemas_path,
+    )
+
+    SchemaEvolution(
+        environment=config.env,
+        applied_by=config.applied_by,
+        applied_from="AWS Lambda",
+        schemas_path=schemas_path,
+    ).evolve_table_schema(database_name=config.database_name, table_name=config.table_name)
+{% endif %}

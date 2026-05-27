@@ -1,0 +1,7 @@
+Skill: kb-creator
+Current description (1098 chars):
+  Cria e registra um novo domínio de conhecimento (KB) em `.cursor/kb/{domain}/`, produzindo `index.md`, `quick-reference.md`, `concepts/` e `patterns/` validados contra os limites definidos em `.cursor…
+Score: 5/5
+
+Improved description (576 chars):
+  Cria domínios de conhecimento estruturados em `.cursor/kb/{domain}/` para agentes consultarem (concepts, patterns, quick-reference). Use quando precisar DOCUMENTAR conhecimento reutilizável — padrões, trade-offs, convenções, conceitos técnicos — que múltiplos agentes vão LER para tomar decisões. Tri…

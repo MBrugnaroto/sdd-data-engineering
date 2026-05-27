@@ -1,0 +1,23 @@
+import sys
+
+import pytest
+
+from {{ lib_name }}.args import Args
+from {{ lib_name }}.config import ETLConfig
+
+
+@pytest.fixture
+def sample_args(monkeypatch):
+    monkeypatch.setattr(sys, "argv", ["script.py"])
+    return Args.parse()
+
+
+@pytest.fixture
+def sample_config(sample_args):
+    return ETLConfig.from_args(
+        args=sample_args,
+        layer="context",
+        squad="test_squad",
+        database_name="test_db",
+        table_name="test_table",
+    )

@@ -1,0 +1,84 @@
+# {{ project_name }}
+
+{{ project_description }}
+
+**Runtime:** `{{ runtime }}`{% if engine %} — engine `{{ engine }}`{% endif %}{% if destination %} — destination `{{ destination }}`{% endif %}
+
+## Target
+{% if layer %}- Layer: `{{ layer }}`{% endif %}
+{% if database_name %}- Database: `{{ database_name }}`{% endif %}
+{% if table_name %}- Table: `{{ table_name }}`{% endif %}
+{% if runtime in ["glue-etl", "emr-spark"] or destination == "iceberg" %}- Format: Iceberg / S3Tables{% elif destination == "s3-parquet" %}- Format: Parquet (S3 direct){% endif %}
+
+## Structure
+
+```
+{{ project_name }}/
+{% if include_schema_evolution %}├── migrations/
+{% endif %}├── pipeline/
+│   └── {{ job_name }}.py{% if runtime == "lambda" %}   (lambda_handler){% else %}   (main()){% endif %}
+├── src/
+│   └── {{ lib_name }}/
+│       ├── {% if runtime != "lambda" %}args.py{% else %}(no args.py — uses event + env vars){% endif %}
+│       ├── config.py
+{% if runtime in ["glue-etl", "emr-spark"] %}│       ├── context.py
+{% endif %}│       ├── etl/
+│       │   └── ...
+│       └── utils/
+│           ├── logging.py
+│           ├── exceptions.py
+{% if include_schema_evolution %}│           └── schema_evolution_runner.py
+{% endif %}├── tests/
+├── build.sh
+├── buildspec.yml
+├── pyproject.toml
+└── setup.cfg
+```
+
+## Prerequisites
+
+- Python {{ "3.12" if runtime == "lambda" else ("3.9" if runtime == "glue-python-shell" else "3.11") }}
+- AWS CLI configured with AWS SSO
+{% if runtime in ["glue-etl", "emr-spark"] %}- Docker (for local Glue Dev Env, optional){% endif %}
+
+## Local dev
+
+```bash
+# Run tests
+python -m pytest tests/ -v --tb=short
+
+# Build artifacts
+./build.sh
+```
+
+{% if runtime != "lambda" %}
+## Running the job
+
+```bash
+python pipeline/{{ job_name }}.py \
+    --start-date 2026-01-01 \
+    --end-date 2026-01-01 \
+    --env dev
+```
+
+### Schema evolution
+
+```bash
+python pipeline/{{ job_name }}.py --evolve-schema --env dev
+```
+{% else %}
+## Invoking the Lambda locally (for testing)
+
+```bash
+python -c "from pipeline.{{ job_name }} import lambda_handler; lambda_handler({'start_date':'2026-01-01','end_date':'2026-01-01'}, None)"
+```
+{% endif %}
+
+## Deploy
+
+Artifacts are uploaded by CodeBuild (`buildspec.yml`). Infrastructure (Lambda function / Glue Job / EMR Application, IAM, triggers) is provisioned separately.
+
+## Author
+
+- {{ author_name }} &lt;{{ author_email }}&gt;
+- Squad: `{{ squad }}`

@@ -1,0 +1,44 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Cursor Local Settings
+.cursor/settings.local.json
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+
+# Node
+node_modules/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Logs
+*.log
+
+# Build artifacts
+*.tmp
+
+# SDD workspace (local-only)
+.cursor/sdd/features/
+.cursor/sdd/reports/
+.cursor/sdd/archive/
+jobs/
+
+# Eval review artifacts (reproducible via build_review_workspace.py + generate_review.py --static)
+.cursor/skills/*/evals/review-workspace/

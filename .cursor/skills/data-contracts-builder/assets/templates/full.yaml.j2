@@ -1,0 +1,443 @@
+{#-
+  Template principal do contrato ODCS v3.1.0.
+  Usa o filtro `yaml_str` (definido em render.py) para serializar strings com
+  UTF-8 preservado. Todas as seções opcionais são guardadas por {% if %}.
+
+  Ordem das seções segue a doc oficial:
+    Fundamentals → Schema (+quality inline) → Servers → Pricing → Support →
+    Team → Roles → SLA → Authoritative Definitions → Custom Properties
+-#}
+# =============================================================================
+# Open Data Contract Standard (ODCS) v3.1.0
+# Gerado por data-contracts-builder
+# =============================================================================
+
+apiVersion: {{ apiVersion }}
+kind: {{ kind }}
+
+id: {{ id }}
+name: {{ name }}
+version: {{ version }}
+status: {{ status }}
+{% if tenant %}
+tenant: {{ tenant }}
+{% endif %}
+domain: {{ domain }}
+dataProduct: {{ dataProduct }}
+
+description:
+  purpose: {{ description.purpose | yaml_str }}
+{% if description.limitations %}
+  limitations: {{ description.limitations | yaml_str }}
+{% endif %}
+{% if description.usage %}
+  usage: {{ description.usage | yaml_str }}
+{% endif %}
+
+{% if tags %}
+tags:
+{% for t in tags %}
+  - {{ t }}
+{% endfor %}
+
+{% endif %}
+# -----------------------------------------------------------------------------
+# Schema
+# -----------------------------------------------------------------------------
+schema:
+{% for obj in schema %}
+  - id: {{ obj.id }}
+    name: {{ obj.name }}
+    logicalType: {{ obj.logicalType }}
+    physicalType: {{ obj.physicalType }}
+{% if obj.physicalName %}
+    physicalName: {{ obj.physicalName }}
+{% endif %}
+    description: {{ obj.description | yaml_str }}
+    dataGranularityDescription: {{ obj.dataGranularityDescription | yaml_str }}
+{% if obj.tags %}
+    tags:
+{% for t in obj.tags %}
+      - {{ t }}
+{% endfor %}
+{% endif %}
+{% if obj.quality %}
+    quality:
+{% for q in obj.quality %}
+      - id: {{ q.id }}
+{% if q.type %}
+        type: {{ q.type }}
+{% endif %}
+{% if q.metric %}
+        metric: {{ q.metric }}
+{% endif %}
+{% if q.description %}
+        description: {{ q.description | yaml_str }}
+{% endif %}
+{% if q.dimension %}
+        dimension: {{ q.dimension }}
+{% endif %}
+{% if q.mustBe is defined and q.mustBe is not none %}
+        mustBe: {{ q.mustBe }}
+{% endif %}
+{% if q.mustNotBe is defined and q.mustNotBe is not none %}
+        mustNotBe: {{ q.mustNotBe }}
+{% endif %}
+{% if q.mustBeGreaterThan is defined and q.mustBeGreaterThan is not none %}
+        mustBeGreaterThan: {{ q.mustBeGreaterThan }}
+{% endif %}
+{% if q.mustBeGreaterOrEqualTo is defined and q.mustBeGreaterOrEqualTo is not none %}
+        mustBeGreaterOrEqualTo: {{ q.mustBeGreaterOrEqualTo }}
+{% endif %}
+{% if q.mustBeLessThan is defined and q.mustBeLessThan is not none %}
+        mustBeLessThan: {{ q.mustBeLessThan }}
+{% endif %}
+{% if q.mustBeLessOrEqualTo is defined and q.mustBeLessOrEqualTo is not none %}
+        mustBeLessOrEqualTo: {{ q.mustBeLessOrEqualTo }}
+{% endif %}
+{% if q.mustBeBetween %}
+        mustBeBetween: {{ q.mustBeBetween | yaml_str }}
+{% endif %}
+{% if q.unit %}
+        unit: {{ q.unit }}
+{% endif %}
+{% if q.arguments %}
+        arguments:
+{% for ak, av in q.arguments.items() %}
+          {{ ak }}: {{ av | yaml_str }}
+{% endfor %}
+{% endif %}
+{% if q.query %}
+        query: |
+          {{ q.query | indent(10) }}
+{% endif %}
+{% if q.engine %}
+        engine: {{ q.engine }}
+{% endif %}
+{% if q.implementation %}
+        implementation: |
+          {{ q.implementation | indent(10) }}
+{% endif %}
+{% if q.severity %}
+        severity: {{ q.severity }}
+{% endif %}
+{% endfor %}
+{% endif %}
+    properties:
+{% for p in obj.properties %}
+      - id: {{ p.id }}
+        name: {{ p.name }}
+        logicalType: {{ p.logicalType }}
+        physicalType: {{ p.physicalType }}
+        description: {{ p.description | yaml_str }}
+{% if p.businessName %}
+        businessName: {{ p.businessName | yaml_str }}
+{% endif %}
+{% if p.required is defined and p.required is not none %}
+        required: {{ p.required | lower }}
+{% endif %}
+{% if p.unique is defined and p.unique is not none %}
+        unique: {{ p.unique | lower }}
+{% endif %}
+{% if p.primaryKey %}
+        primaryKey: true
+        primaryKeyPosition: {{ p.primaryKeyPosition or 1 }}
+{% endif %}
+{% if p.partitioned %}
+        partitioned: true
+        partitionKeyPosition: {{ p.partitionKeyPosition or 1 }}
+{% endif %}
+{% if p.classification %}
+        classification: {{ p.classification }}
+{% endif %}
+{% if p.criticalDataElement is defined and p.criticalDataElement is not none %}
+        criticalDataElement: {{ p.criticalDataElement | lower }}
+{% endif %}
+{% if p.encryptedName %}
+        encryptedName: {{ p.encryptedName }}
+{% endif %}
+{% if p.logicalTypeOptions %}
+        logicalTypeOptions:
+{% for lk, lv in p.logicalTypeOptions.items() %}
+          {{ lk }}: {{ lv | yaml_str }}
+{% endfor %}
+{% endif %}
+{% if p.tags %}
+        tags:
+{% for t in p.tags %}
+          - {{ t }}
+{% endfor %}
+{% endif %}
+{% if p.examples %}
+        examples:
+{% for e in p.examples %}
+          - {{ e | yaml_str }}
+{% endfor %}
+{% endif %}
+{% if p.quality %}
+        quality:
+{% for q in p.quality %}
+          - id: {{ q.id }}
+{% if q.type %}
+            type: {{ q.type }}
+{% endif %}
+{% if q.metric %}
+            metric: {{ q.metric }}
+{% endif %}
+{% if q.description %}
+            description: {{ q.description | yaml_str }}
+{% endif %}
+{% if q.dimension %}
+            dimension: {{ q.dimension }}
+{% endif %}
+{% if q.mustBe is defined and q.mustBe is not none %}
+            mustBe: {{ q.mustBe }}
+{% endif %}
+{% if q.mustNotBe is defined and q.mustNotBe is not none %}
+            mustNotBe: {{ q.mustNotBe }}
+{% endif %}
+{% if q.mustBeGreaterThan is defined and q.mustBeGreaterThan is not none %}
+            mustBeGreaterThan: {{ q.mustBeGreaterThan }}
+{% endif %}
+{% if q.mustBeGreaterOrEqualTo is defined and q.mustBeGreaterOrEqualTo is not none %}
+            mustBeGreaterOrEqualTo: {{ q.mustBeGreaterOrEqualTo }}
+{% endif %}
+{% if q.mustBeLessThan is defined and q.mustBeLessThan is not none %}
+            mustBeLessThan: {{ q.mustBeLessThan }}
+{% endif %}
+{% if q.mustBeLessOrEqualTo is defined and q.mustBeLessOrEqualTo is not none %}
+            mustBeLessOrEqualTo: {{ q.mustBeLessOrEqualTo }}
+{% endif %}
+{% if q.mustBeBetween %}
+            mustBeBetween: {{ q.mustBeBetween | yaml_str }}
+{% endif %}
+{% if q.unit %}
+            unit: {{ q.unit }}
+{% endif %}
+{% if q.arguments %}
+            arguments:
+{% for ak, av in q.arguments.items() %}
+              {{ ak }}: {{ av | yaml_str }}
+{% endfor %}
+{% endif %}
+{% if q.query %}
+            query: |
+              {{ q.query | indent(14) }}
+{% endif %}
+{% if q.engine %}
+            engine: {{ q.engine }}
+{% endif %}
+{% if q.implementation %}
+            implementation: |
+              {{ q.implementation | indent(14) }}
+{% endif %}
+{% if q.severity %}
+            severity: {{ q.severity }}
+{% endif %}
+{% endfor %}
+{% endif %}
+{% endfor %}
+{% endfor %}
+
+{% if servers %}
+# -----------------------------------------------------------------------------
+# Infrastructure & Servers
+# -----------------------------------------------------------------------------
+servers:
+{% for s in servers %}
+  - id: {{ s.id }}
+    server: {{ s.server }}
+    type: {{ s.type }}
+{% if s.description %}
+    description: {{ s.description | yaml_str }}
+{% endif %}
+{% if s.environment %}
+    environment: {{ s.environment }}
+{% endif %}
+{% for field in ['account', 'database', 'schema', 'catalog', 'host', 'port', 'location', 'format', 'region', 'regionName', 'stagingDir', 'project', 'dataset', 'warehouse', 'path', 'stream', 'serviceName', 'endpointUrl', 'delimiter'] %}
+{% if s[field] is defined and s[field] is not none %}
+    {{ field }}: {{ s[field] | yaml_str }}
+{% endif %}
+{% endfor %}
+{% endfor %}
+
+{% endif %}
+{% if price %}
+# -----------------------------------------------------------------------------
+# Pricing
+# -----------------------------------------------------------------------------
+price:
+{% if price.priceAmount is defined and price.priceAmount is not none %}
+  priceAmount: {{ price.priceAmount }}
+{% endif %}
+{% if price.priceCurrency %}
+  priceCurrency: {{ price.priceCurrency }}
+{% endif %}
+{% if price.priceUnit %}
+  priceUnit: {{ price.priceUnit }}
+{% endif %}
+
+{% endif %}
+{% if support %}
+# -----------------------------------------------------------------------------
+# Support & Communication Channels
+# -----------------------------------------------------------------------------
+support:
+{% for s in support %}
+{% if s.id %}
+  - id: {{ s.id }}
+    channel: {{ s.channel }}
+{% else %}
+  - channel: {{ s.channel }}
+{% endif %}
+    tool: {{ s.tool }}
+    description: {{ s.description | yaml_str }}
+{% if s.scope %}
+    scope: {{ s.scope }}
+{% endif %}
+{% if s.url %}
+    url: {{ s.url }}
+{% endif %}
+{% if s.invitationUrl %}
+    invitationUrl: {{ s.invitationUrl }}
+{% endif %}
+{% endfor %}
+
+{% endif %}
+{% if team %}
+# -----------------------------------------------------------------------------
+# Team
+# -----------------------------------------------------------------------------
+team:
+{% if team.id %}
+  id: {{ team.id }}
+{% endif %}
+  name: {{ team.name }}
+  description: {{ team.description | yaml_str }}
+{% if team.customProperties %}
+  customProperties:
+{% for c in team.customProperties %}
+    - property: {{ c.property }}
+      value: {{ c.value | yaml_str }}
+{% if c.description %}
+      description: {{ c.description | yaml_str }}
+{% endif %}
+{% endfor %}
+{% endif %}
+{% if team.members %}
+  members:
+{% for m in team.members %}
+    - username: {{ m.username }}
+{% if m.name %}
+      name: {{ m.name | yaml_str }}
+{% endif %}
+{% if m.role %}
+      role: {{ m.role }}
+{% endif %}
+{% if m.description %}
+      description: {{ m.description | yaml_str }}
+{% endif %}
+{% if m.dateIn %}
+      dateIn: {{ m.dateIn }}
+{% endif %}
+{% if m.dateOut %}
+      dateOut: {{ m.dateOut }}
+{% endif %}
+{% if m.replacedByUsername %}
+      replacedByUsername: {{ m.replacedByUsername }}
+{% endif %}
+{% endfor %}
+{% endif %}
+
+{% endif %}
+{% if roles %}
+# -----------------------------------------------------------------------------
+# Roles
+# -----------------------------------------------------------------------------
+roles:
+{% for r in roles %}
+{% if r.id %}
+  - id: {{ r.id }}
+    role: {{ r.role }}
+{% else %}
+  - role: {{ r.role }}
+{% endif %}
+{% if r.description %}
+    description: {{ r.description | yaml_str }}
+{% endif %}
+{% if r.access %}
+    access: {{ r.access }}
+{% endif %}
+{% if r.firstLevelApprovers %}
+    firstLevelApprovers: {{ r.firstLevelApprovers | yaml_str }}
+{% endif %}
+{% if r.secondLevelApprovers %}
+    secondLevelApprovers: {{ r.secondLevelApprovers | yaml_str }}
+{% endif %}
+{% endfor %}
+
+{% endif %}
+{% if slaProperties %}
+# -----------------------------------------------------------------------------
+# Service-Level Agreement
+# -----------------------------------------------------------------------------
+slaProperties:
+{% for p in slaProperties %}
+{% if p.id %}
+  - id: {{ p.id }}
+    property: {{ p.property }}
+{% else %}
+  - property: {{ p.property }}
+{% endif %}
+    value: {{ p.value | yaml_str }}
+{% if p.valueExt is defined and p.valueExt is not none %}
+    valueExt: {{ p.valueExt | yaml_str }}
+{% endif %}
+{% if p.unit %}
+    unit: {{ p.unit }}
+{% endif %}
+{% if p.element %}
+    element: {{ p.element }}
+{% endif %}
+{% if p.driver %}
+    driver: {{ p.driver }}
+{% endif %}
+{% if p.description %}
+    description: {{ p.description | yaml_str }}
+{% endif %}
+{% if p.scheduler %}
+    scheduler: {{ p.scheduler }}
+{% endif %}
+{% if p.schedule %}
+    schedule: {{ p.schedule | yaml_str }}
+{% endif %}
+{% endfor %}
+
+{% endif %}
+{% if authoritativeDefinitions %}
+# -----------------------------------------------------------------------------
+# Authoritative Definitions
+# -----------------------------------------------------------------------------
+authoritativeDefinitions:
+{% for a in authoritativeDefinitions %}
+  - url: {{ a.url }}
+    type: {{ a.type }}
+{% if a.description %}
+    description: {{ a.description | yaml_str }}
+{% endif %}
+{% endfor %}
+
+{% endif %}
+{% if customProperties %}
+# -----------------------------------------------------------------------------
+# Custom & Other Properties
+# -----------------------------------------------------------------------------
+customProperties:
+{% for c in customProperties %}
+  - property: {{ c.property }}
+    value: {{ c.value | yaml_str }}
+{% if c.description %}
+    description: {{ c.description | yaml_str }}
+{% endif %}
+{% endfor %}
+{% endif %}

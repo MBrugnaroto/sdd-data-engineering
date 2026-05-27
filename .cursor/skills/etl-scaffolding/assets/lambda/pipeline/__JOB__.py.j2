@@ -1,0 +1,58 @@
+from atlas.utils.basic_functions import date_range
+
+from {{ lib_name }}.config import LambdaConfig
+{% if engine == "polars" %}from {{ lib_name }}.etl.extract import Extract
+from {{ lib_name }}.etl.load import Load
+from {{ lib_name }}.etl.transform import Transform
+{% else %}from {{ lib_name }}.etl.handler import run
+{% endif %}from {{ lib_name }}.utils.logging import get_logger, setup_logging
+
+logger = get_logger(__name__)
+
+
+def lambda_handler(event: dict, context) -> dict:
+    """AWS Lambda entry point.
+
+    Expected event shape::
+
+        {
+            "start_date": "YYYY-MM-DD",     # optional, default yesterday
+            "end_date":   "YYYY-MM-DD",     # optional, default today
+            "evolve_schema": false           # optional, default false
+        }
+    """
+    setup_logging()
+    config = LambdaConfig.from_event(event)
+
+    {% if include_schema_evolution %}
+    if config.evolve_schema:
+        from {{ lib_name }}.utils.schema_evolution_runner import run_schema_evolution
+
+        logger.info("Running schema evolution")
+        run_schema_evolution(config)
+        return {"status": "schema_evolved"}
+    {% endif %}
+
+    for dt in date_range(config.start_date, config.end_date):
+        config.new_consolidation(consolidation_date=dt)
+        date_context = {"consolidation_date": str(config.consolidation_date)}
+        try:
+            logger.info("Starting job", extra={**date_context, "stage": "start"})
+            {% if engine == "polars" %}
+            extractor = Extract(config=config)
+            transform = Transform(config=config)
+            load = Load(config=config)
+
+            dfs = extractor.get_data()
+            # TODO: call your Transform method(s) on dfs
+            # TODO: call your Load method to persist the result
+            _ = (dfs, transform, load)
+            {% else %}
+            run(config, event)
+            {% endif %}
+            logger.info("Job completed", extra={**date_context, "stage": "complete"})
+        except Exception as e:
+            logger.error("Job failed: %s", e, extra={**date_context, "stage": "error"}, exc_info=True)
+            raise
+
+    return {"status": "ok"}

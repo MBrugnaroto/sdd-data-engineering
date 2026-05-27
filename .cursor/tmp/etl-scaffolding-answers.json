@@ -1,0 +1,14 @@
+{
+  "runtime": "glue-etl",
+  "project_name": "m7-ds-vehicle-last-position",
+  "project_description": "Gold Iceberg vehicle_last_position — snapshot D-1 por vehicleid (MERGE INTO da raw positions).",
+  "author_name": "mateus.brugnaroto",
+  "author_email": "mateus.brugnaroto@localiza.com",
+  "squad": "ds",
+  "env_default": "dev",
+  "layer": "semantic",
+  "database_name": "m7_dl_semantic_fleet",
+  "table_name": "vehicle_last_position",
+  "include_schema_evolution": true,
+  "include_table_maintenance": true
+}

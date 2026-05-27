@@ -1,0 +1,29 @@
+env
+build
+*.csv
+*.xlsx
+*/**.env
+**/**/__pycache__
+*/**.egg-info
+*.whl
+target
+.vscode
+*.zip
+
+# Coverage
+.coverage
+htmlcov/
+coverage.xml
+
+# Ruff
+.ruff_cache/
+
+# Pytest
+.pytest_cache/
+spark-warehouse/
+
+# Cursor
+.cursor/
+
+# IDE
+.idea/

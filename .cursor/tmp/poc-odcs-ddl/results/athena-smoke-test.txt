@@ -1,0 +1,3 @@
+Athena query_id: 6171c66f-8abb-4a57-8b2c-3e8ec91eb552
+SQL: SELECT * FROM m7_dl_context_ds.contract_driven_test LIMIT 1
+final_state: SUCCEEDED

@@ -1,0 +1,22 @@
+{% if engine == "polars" %}from dataclasses import dataclass
+
+from ..config import ETLConfig
+from ..utils.logging import get_logger
+
+logger = get_logger(__name__)
+
+
+@dataclass
+class Load:
+    """Loading stage — persist data to the target storage.
+
+    Class skeleton only. Implement your own write method(s) appropriate
+    to your destination:
+
+    - S3 Parquet: ``df.write_parquet(s3_uri)`` (via polars + pyarrow/fsspec).
+    - Iceberg via Athena: ``boto3`` Athena ``INSERT INTO ...`` statements.
+    - Other destinations: use the AWS SDK for the target service.
+    """
+
+    config: ETLConfig
+{% endif %}

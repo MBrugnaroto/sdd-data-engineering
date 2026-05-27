@@ -1,0 +1,17 @@
+[build-system]
+requires = [
+    "setuptools>=54",
+    "wheel"
+]
+build-backend = "setuptools.build_meta"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v --tb=short"
+
+[tool.coverage.run]
+source_pkgs = ["{{ lib_name }}"]
+
+[tool.coverage.report]
+fail_under = 80
+show_missing = true

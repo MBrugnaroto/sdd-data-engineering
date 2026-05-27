@@ -1,0 +1,52 @@
+from datetime import date
+from unittest.mock import MagicMock, patch
+
+import pytest
+
+from {{ lib_name }}.args import Args
+from {{ lib_name }}.config import ETLConfig
+
+
+@pytest.fixture
+def config():
+    args = Args(start_date=date(2026, 1, 1), end_date=date(2026, 1, 1), env="dev", evolve_schema=False)
+    return ETLConfig.from_args(args=args, layer="context", squad="sq", database_name="db", table_name="tb")
+
+
+def test_context_inits_spark_and_job(config):
+    mock_glue_ctx = MagicMock()
+    mock_spark = MagicMock()
+    with patch("{{ lib_name }}.context.init_glue_spark_contexts", return_value=(mock_glue_ctx, mock_spark)) as init_mock, \
+         patch("{{ lib_name }}.context.Job") as job_mock:
+        from {{ lib_name }}.context import ETLContext
+
+        ctx = ETLContext(config=config)
+
+        init_mock.assert_called_once()
+        job_mock.assert_called_once_with(mock_glue_ctx)
+        assert ctx.spark is mock_spark
+        assert ctx.glue_context is mock_glue_ctx
+
+
+def test_context_commit_on_success(config):
+    with patch("{{ lib_name }}.context.init_glue_spark_contexts", return_value=(MagicMock(), MagicMock())), \
+         patch("{{ lib_name }}.context.Job") as job_mock:
+        from {{ lib_name }}.context import ETLContext
+
+        with ETLContext(config=config) as ctx:
+            pass
+        assert ctx.job.init.called
+        assert ctx.job.commit.called
+        assert ctx.spark.stop.called
+
+
+def test_context_no_commit_on_failure(config):
+    with patch("{{ lib_name }}.context.init_glue_spark_contexts", return_value=(MagicMock(), MagicMock())), \
+         patch("{{ lib_name }}.context.Job"):
+        from {{ lib_name }}.context import ETLContext
+
+        with pytest.raises(RuntimeError):
+            with ETLContext(config=config) as ctx:
+                raise RuntimeError("boom")
+        assert not ctx.job.commit.called
+        assert ctx.spark.stop.called

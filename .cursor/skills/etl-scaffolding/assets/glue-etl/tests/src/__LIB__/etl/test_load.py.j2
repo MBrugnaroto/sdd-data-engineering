@@ -1,0 +1,15 @@
+from datetime import date
+from unittest.mock import MagicMock
+
+from {{ lib_name }}.args import Args
+from {{ lib_name }}.config import ETLConfig
+from {{ lib_name }}.etl.load import Load
+
+
+def test_load_dataclass_fields():
+    args = Args(start_date=date(2026, 1, 1), end_date=date(2026, 1, 1), env="dev", evolve_schema=False)
+    cfg = ETLConfig.from_args(args=args, layer="context", squad="sq", database_name="db", table_name="tb")
+    ctx = MagicMock()
+    load = Load(ctx=ctx, config=cfg)
+    assert load.ctx is ctx
+    assert load.config is cfg

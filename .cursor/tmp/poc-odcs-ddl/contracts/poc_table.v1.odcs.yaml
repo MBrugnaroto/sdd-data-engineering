@@ -1,0 +1,146 @@
+# POC ODCS v1 — Iceberg physical intent encoded in schema-level customProperties (P1).
+# Adjust servers, account, stagingDir, and x-iceberg-location to your DEV account before apply.
+
+apiVersion: v3.1.0
+kind: DataContract
+
+id: 4e619fc8-ec0c-5ff5-b72d-561b7fb194c5
+name: m7_dl_context_poc_contract_driven_test_v1
+version: 1.0.0
+status: draft
+domain: poc
+dataProduct: m7_dl_context_poc.contract_driven_test
+
+contractCreatedTs: "2026-05-05T12:00:00Z"
+
+description:
+  purpose: >
+    Tabela Iceberg de baixo risco para POC: contrato ODCS como fonte da verdade para DDL
+    (partição, TBLPROPERTIES, format-version, localização S3).
+  limitations: Dados sintéticos de laboratório; não usar em produção.
+  usage: Validação de PyIceberg + datacontract-cli contra Glue/Athena em DEV.
+
+tags:
+  - poc
+  - iceberg
+  - odcs
+
+servers:
+  - id: glue_poc_hml
+    server: glue-hml-us-east-1
+    type: glue
+    environment: hml
+    account: "505778803319"
+    database: m7_dl_context_ds
+    location: s3://m7-us-east-1-context-layer-hml/poc/contract_driven_test
+    format: parquet
+
+  - id: athena_poc_hml
+    server: athena-homolog-us-east-1
+    type: athena
+    environment: hml
+    schema: m7_dl_context_ds
+    catalog: AwsDataCatalog
+    regionName: us-east-1
+    stagingDir: s3://m7-ds-athena-homolog/
+
+team:
+  name: poc-data-engineering
+  description: Equipe responsável pela POC ODCS → Iceberg DDL.
+  customProperties:
+    - property: businessOwner
+      value: "POC Owner <poc.owner@example.com>"
+    - property: technicalOwner
+      value: "POC Engineer <poc.engineer@example.com>"
+
+schema:
+  - id: contract_driven_test_obj
+    name: contract_driven_test
+    logicalType: object
+    physicalType: table
+    physicalName: contract_driven_test
+    description: Tabela Iceberg mínima para exercitar tipos e particionamento day(position_date).
+    dataGranularityDescription: Um registro por veículo por dia de referência (position_date).
+
+    customProperties:
+      - property: x-iceberg-format-version
+        value: "2"
+        description: >
+          Iceberg table format version. POC pinned to v2 because PyIceberg does not
+          yet write v3 (apache/iceberg-python#1551). v2 still supports merge-on-read
+          deletes; v3 features (deletion vectors, variant) are deferred to Spark/Trino
+          path.
+      - property: x-iceberg-tblproperties
+        value:
+          write.merge.mode: merge-on-read
+          write.delete.mode: merge-on-read
+          write.update.mode: merge-on-read
+          write.target-file-size-bytes: "33554432"
+          write.distribution-mode: hash
+          write_compression: zstd
+          commit.retry.num-retries: "4"
+        description: Table properties to persist via PyIceberg (Athena DDL may reject some).
+      - property: x-iceberg-partition-spec
+        value:
+          - column: position_date
+            transform: day
+        description: Partition transforms for PyIceberg PartitionSpec builder.
+      - property: x-iceberg-location
+        value: s3://m7-us-east-1-context-layer-hml/poc/contract_driven_test
+        description: Table root location; must align with bucket policy in HML.
+
+    properties:
+      # NOTE: physicalType uses the Athena/Trino dialect (integer/varchar/timestamp(6)/decimal(p,s) sem espaço)
+      # for compatibility with `datacontract test` against the Athena server. See findings.md gotcha #10.
+      - id: vehicle_id_prop
+        name: vehicle_id
+        logicalType: integer
+        physicalType: integer
+        description: Identificador do veículo.
+        required: true
+        primaryKey: true
+        primaryKeyPosition: 1
+
+      - id: position_date_prop
+        name: position_date
+        logicalType: date
+        physicalType: date
+        description: Data de referência da posição (partição lógica).
+        required: true
+        partitioned: true
+        partitionKeyPosition: 1
+
+      - id: recorded_at_prop
+        name: recorded_at
+        logicalType: timestamp
+        physicalType: timestamp(6)
+        description: Momento em que o evento foi registrado no pipeline.
+        required: true
+
+      - id: odometer_km_prop
+        name: odometer_km
+        logicalType: number
+        physicalType: decimal(10,3)
+        description: Odômetro em quilômetros com três casas decimais.
+        required: false
+
+      - id: latitude_prop
+        name: latitude
+        logicalType: number
+        physicalType: double
+        description: Latitude em graus decimais.
+        required: false
+
+      - id: longitude_prop
+        name: longitude
+        logicalType: number
+        physicalType: double
+        description: Longitude em graus decimais.
+        required: false
+
+      - id: dl_applied_by_prop
+        name: dl_applied_by
+        logicalType: string
+        physicalType: varchar
+        description: Job ou principal que gravou o registro (auditoria).
+        required: true

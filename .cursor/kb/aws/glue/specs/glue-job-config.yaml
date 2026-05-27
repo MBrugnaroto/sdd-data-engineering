@@ -1,0 +1,117 @@
+schema_version: "1.0"
+domain: aws-glue
+file_type: glue-job-config
+last_validated: "2026-04-16"
+source: "AWS Glue Documentation + m7-ds-glue-job-template patterns"
+
+# Default Glue Spark ETL Job Configuration
+# Machine-readable spec — used by glue-engineer and aws-deployer agents
+
+job_defaults:
+  glue_version: "5.0"
+  worker_type: "G.1X"
+  number_of_workers: 2
+  timeout_minutes: 60
+  max_retries: 0
+  max_concurrent_runs: 1
+  execution_class: "STANDARD"   # STANDARD or FLEX
+
+  python_version: "3.11"
+  spark_version: "3.5.4"
+  iceberg_version: "1.7.1"
+
+  default_arguments:
+    "--job-language": "python"
+    "--enable-continuous-cloudwatch-log": "true"
+    "--enable-continuous-log-filter": "true"
+    "--enable-metrics": "true"
+    "--enable-observability-metrics": "true"
+    "--enable-spark-ui": "true"
+    "--TempDir": "s3://aws-glue-temporary-{account_id}-{region}/temp/"
+    "--extra-py-files": "s3://m7-ds-glue-scripts-{env}/data-lake/data-processing/{squad}/{table_name}/{job_name}_lib-1.0-py3-none-any.whl"
+    "--additional-python-modules": "python-json-logger==2.0.7"
+
+spark_config_defaults:
+  extensions: "org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions"
+  catalog_class: "org.apache.iceberg.spark.SparkCatalog"
+  catalog_impl: "org.apache.iceberg.aws.glue.GlueCatalog"
+  io_impl: "org.apache.iceberg.aws.s3.S3FileIO"
+  serializer: "org.apache.spark.serializer.KryoSerializer"
+  vectorization: true
+  http_max_connections: 3000
+
+worker_types:
+  G.1X:
+    vcpu: 4
+    memory_gb: 16
+    disk_gb: 64
+    use_case: "Standard ETL, medium datasets"
+  G.2X:
+    vcpu: 8
+    memory_gb: 32
+    disk_gb: 128
+    use_case: "Memory-intensive transforms, large joins"
+  G.4X:
+    vcpu: 16
+    memory_gb: 64
+    disk_gb: 256
+    use_case: "ML workloads, very large datasets"
+  G.8X:
+    vcpu: 32
+    memory_gb: 128
+    disk_gb: 512
+    use_case: "Heavy ML, extremely large datasets"
+  Z.2X:
+    vcpu: 8
+    memory_gb: 64
+    disk_gb: 128
+    use_case: "Ray workers for distributed Python"
+
+iam_role_pattern:
+  name: "AWSGlueRole-{job_name}"
+  managed_policies:
+    - "arn:aws:iam::aws:policy/service-role/AWSGlueServiceRole"
+  inline_policies:
+    s3_access:
+      actions:
+        - "s3:GetObject"
+        - "s3:PutObject"
+        - "s3:DeleteObject"
+        - "s3:ListBucket"
+      resources:
+        - "arn:aws:s3:::{output_bucket}/*"
+        - "arn:aws:s3:::{output_bucket}"
+        - "arn:aws:s3:::m7-ds-glue-scripts-{env}/*"
+    glue_catalog:
+      actions:
+        - "glue:GetDatabase"
+        - "glue:GetDatabases"
+        - "glue:CreateDatabase"
+        - "glue:GetTable"
+        - "glue:GetTables"
+        - "glue:CreateTable"
+        - "glue:UpdateTable"
+        - "glue:DeleteTable"
+        - "glue:GetPartitions"
+        - "glue:BatchCreatePartition"
+      resources:
+        - "arn:aws:glue:*:*:catalog"
+        - "arn:aws:glue:*:*:database/*"
+        - "arn:aws:glue:*:*:table/*/*"
+    lakeformation:
+      actions:
+        - "lakeformation:GetDataAccess"
+      resources:
+        - "*"
+
+s3_layout:
+  scripts: "s3://m7-ds-glue-scripts-{env}/data-lake/data-processing/{squad}/{table_name}/"
+  data: "s3://m7-us-east-1-{layer}-layer-{env}/{squad}/{table_name}/"
+  temp: "s3://aws-glue-temporary-{account_id}-{region}/temp/"
+
+naming_conventions:
+  project_name: "{squad}-{table_name}"         # kebab-case
+  job_name: "{table_name}"                      # snake_case
+  library_name: "{job_name}_lib"                # snake_case + _lib
+  database_name: "m7_dl_{layer}_{squad}"        # snake_case prefix
+  glue_role: "AWSGlueRole-{job_name}"

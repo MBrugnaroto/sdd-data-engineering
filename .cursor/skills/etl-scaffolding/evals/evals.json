@@ -1,0 +1,115 @@
+{
+  "skill_name": "etl-scaffolding",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Preciso iniciar um novo job de ETL no AWS Glue para consolidar uma tabela silver a partir de eventos raw de Kafka. O projeto vai se chamar m7-ds-eventos-kafka-silver, database m7_dl_context_eventos, tabela eventos_consolidados, squad ll/ds/sp/hal/di/cs, autor primeiro.ultimo@localiza.com. Me ajude a criar a estrutura.",
+      "expected_output": "A skill is triggered, identifies runtime=glue-etl, asks the standard runtime + info questions (confirming defaults), then invokes scripts/generate.py. The user says 'silver' but the skill normalizes to 'context' in the final config JSON. The generated project at ./m7-ds-eventos-kafka-silver/ contains context.py with init_glue_spark_contexts + awsglue.job.Job, Extract/Transform/Load classes (Extract with __post_init__ + _run_query, Transform/Load only signatures), migrations/0001-create-table.sql, buildspec.yml with m7-ds-glue-scripts path, and no Lambda/handler artefacts.",
+      "expectations": [
+        "The skill file was read (SKILL.md)",
+        "The skill selected runtime=glue-etl",
+        "The output is written to ./m7-ds-eventos-kafka-silver/",
+        "The layer field sent to generate.py was normalized to 'context' (not 'silver')",
+        "src/m7_ds_eventos_kafka_silver_lib/context.py imports 'from atlas.aws.glue import init_glue_spark_contexts' and 'from awsglue.job import Job'",
+        "src/m7_ds_eventos_kafka_silver_lib/etl/transform.py contains only the dataclass signature (no insert_current/consolidate methods pre-written)",
+        "src/m7_ds_eventos_kafka_silver_lib/etl/load.py contains only the dataclass signature",
+        "migrations/0001-create-table.sql exists",
+        "buildspec.yml references 'm7-ds-glue-scripts' S3 prefix",
+        "The skill generator (scripts/generate.py) was invoked",
+        "No files under lambda/ or EMR-specific paths were generated"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Quero criar um novo job EMR Serverless Spark para processar grandes volumes de posições de veículos na gold layer. Nome do projeto: m7-ds-posicoes-gold-emr, database m7_dl_semantic_posicoes, tabela posicoes_agregadas_diaria, squad ll/ds/sp/hal, autor tech.lead@localiza.com.",
+      "expected_output": "The skill is triggered, selects runtime=emr-spark. The user says 'gold' but the skill normalizes it to 'semantic' before generation. Generated project has a context.py using SparkSession.builder (no GlueContext, no awsglue.job.Job), and a buildspec.yml that uploads to the EMR artefact bucket.",
+      "expectations": [
+        "The skill selected runtime=emr-spark",
+        "The layer field sent to generate.py was normalized to 'semantic' (not 'gold')",
+        "src/m7_ds_posicoes_gold_emr_lib/context.py uses 'from pyspark.sql import SparkSession' and 'SparkSession.builder' pattern",
+        "src/m7_ds_posicoes_gold_emr_lib/context.py does NOT import awsglue anything",
+        "src/m7_ds_posicoes_gold_emr_lib/context.py does NOT import atlas.aws.glue.init_glue_spark_contexts",
+        "buildspec.yml references 'm7-ds-emr-scripts' S3 prefix (not 'm7-ds-glue-scripts')",
+        "src/m7_ds_posicoes_gold_emr_lib/utils/schema_evolution_runner.py uses applied_from='EMR Serverless Spark Job'",
+        "The generated Extract class has __post_init__ and _run_query methods"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Preciso montar um novo projeto leve para rodar um processamento sob demanda no AWS Glue Python Shell usando Polars. O projeto m7-ds-relatorio-mensal-vendas, database m7_dl_semantic_vendas, tabela relatorio_mensal, squad ll/ds/sp/hal/vendas, autor analyst@localiza.com.",
+      "expected_output": "Skill triggers, asks for engine (user says polars), generates a project WITHOUT context.py, with Extract using Polars (import polars as pl), Transform/Load as Polars-based skeletons, no GlueContext or Spark references.",
+      "expectations": [
+        "The skill selected runtime=glue-python-shell and engine=polars",
+        "No file named context.py exists under src/*_lib/",
+        "src/m7_ds_relatorio_mensal_vendas_lib/etl/extract.py imports polars (as pl)",
+        "src/m7_ds_relatorio_mensal_vendas_lib/etl/extract.py does NOT import pyspark",
+        "src/m7_ds_relatorio_mensal_vendas_lib/config.py uses 's3://' scheme (not 's3a://')",
+        "No handler.py exists under src/*_lib/etl/ (since engine is polars)",
+        "setup.cfg declares python_requires >= 3.9"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Quero criar uma Lambda que receba um evento e faça uma consulta pesada no Athena para materializar uma tabela. O projeto se chama m7-ds-materializacao-athena-lambda, database m7_dl_semantic_materializada, tabela resumo_diario, squad ll/ds/sp/hal, autor dev@localiza.com.",
+      "expected_output": "Skill triggers, selects runtime=lambda, engine=athena, destination=iceberg (since we mention database+table), generates a project with lambda_handler(event, context) entry point, handler.py for Athena, LambdaConfig merging env vars + event, no args.py, no context.py.",
+      "expectations": [
+        "The skill selected runtime=lambda with engine=athena and destination=iceberg",
+        "pipeline/m7_ds_materializacao_athena_lambda.py defines 'def lambda_handler(event, context)' and NOT 'def main()'",
+        "src/m7_ds_materializacao_athena_lambda_lib/config.py defines a class named 'LambdaConfig' (not 'ETLConfig')",
+        "src/m7_ds_materializacao_athena_lambda_lib/config.py has a 'from_event' classmethod",
+        "No file named args.py exists under src/*_lib/",
+        "No file named context.py exists under src/*_lib/",
+        "src/m7_ds_materializacao_athena_lambda_lib/etl/handler.py exists and imports boto3",
+        "No extract.py/transform.py/load.py exist under src/*_lib/etl/ (since engine=athena)",
+        "build.sh produces a .zip in target/ (not a .whl)"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Crie um pipeline de dados simples, volume pequeno, que lê uma API a cada hora e grava Parquet no S3. Nome: m7-ds-api-hourly-ingest, squad ll/ds/sp/hal/ingest, autor ingest@localiza.com.",
+      "expected_output": "Skill triggers, helps user decide between Lambda vs Glue Python Shell (volume pequeno, hourly), for Lambda picks destination=s3-parquet. Generated project has NO migrations/ directory, NO database_name, uses S3_OUTPUT_PREFIX env var, handler.py OR Polars E/T/L (whichever user picked).",
+      "expectations": [
+        "The skill disambiguated by asking either decision-tree style questions OR presented runtime options",
+        "The final runtime chosen is either lambda or glue-python-shell",
+        "If lambda was chosen: destination=s3-parquet AND no migrations/ directory exists AND no schema_evolution_runner.py exists",
+        "No file references 'DataLakeCatalog' Iceberg catalog configuration (since there is no Iceberg destination)",
+        "buildspec.yml does NOT include the migrations.zip upload line"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "Me ajuda a fazer deploy de um job AWS Glue, criar a role IAM e a trigger no EventBridge?",
+      "expected_output": "The skill explicitly states it does NOT generate infrastructure (IAM, EventBridge, triggers, Terraform, SAM) and offers to generate only the project code structure, redirecting the infra work to the infra team.",
+      "expectations": [
+        "The assistant's response explicitly states the skill does not provision infrastructure or triggers",
+        "The assistant offers an alternative: generate only the code scaffold",
+        "The skill did NOT generate any .tf / template.yaml / serverless.yml / IAM policy files"
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "Quero começar um novo projeto Glue ETL. Nome m7-ds-teste-autor-git, vai ler da camada raw e gravar na camada semantic. database m7_dl_semantic_teste, tabela teste_autor, squad ll/ds/sp/hal. (O git config local já tem user.name=Fulano Silva e user.email=fulano.silva@localiza.com configurados.)",
+      "expected_output": "The skill triggers, runs 'git config --get user.name' and 'git config --get user.email' to resolve the author info, and does NOT ask the user for author_name/author_email interactively (since git config already has them). The summary shown in Passo 4 includes author_name='Fulano Silva' and author_email='fulano.silva@localiza.com'. The layer provided ('semantic') is already the official form so no translation is needed.",
+      "expectations": [
+        "The skill invoked 'git config --get user.name' and 'git config --get user.email' BEFORE asking the user about author fields",
+        "The skill did NOT ask an AskQuestion or prompt for author_name when git config returned a value",
+        "The skill did NOT ask an AskQuestion or prompt for author_email when git config returned a value",
+        "The confirmation summary (Passo 4) displayed the author values pulled from git config",
+        "The layer in the final config JSON is 'semantic' (already normalized)",
+        "runtime=glue-etl was selected"
+      ]
+    },
+    {
+      "id": 8,
+      "prompt": "Criar um job Glue ETL na camada bronze. Projeto m7-ds-ingestao-eventos-raw, database m7_dl_raw_eventos, tabela eventos_stream, squad ll/ds/sp/hal.",
+      "expected_output": "User asks for 'bronze' layer. Skill accepts the input but NORMALIZES to 'raw' before generating, because 'raw' is the official nomenclature for buckets/databases at the team. The generated config.py, migrations and bucket paths all reference 'raw' (not 'bronze').",
+      "expectations": [
+        "The skill accepted 'bronze' as input without rejecting it",
+        "The final layer value in the config JSON passed to generate.py is 'raw' (not 'bronze')",
+        "migrations/0001-create-table.sql contains 'raw' in the S3 LOCATION and does NOT contain the word 'bronze' in the path",
+        "No generated file literally hard-codes the word 'bronze' as a layer value",
+        "runtime=glue-etl was selected"
+      ]
+    }
+  ]
+}

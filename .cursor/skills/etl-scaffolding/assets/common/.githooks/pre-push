@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [ "${SKIP_TESTS:-0}" = "1" ]; then
+    echo "[pre-push] SKIP_TESTS=1 -- skipping tests."
+    exit 0
+fi
+
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+PKG_NAME="$(find "$REPO_ROOT/src" -mindepth 1 -maxdepth 1 -type d -name '*_lib' -printf '%f\n' | head -1)"
+
+if [ -z "$PKG_NAME" ]; then
+    echo "[pre-push] ERROR: Could not detect package in src/. Aborting."
+    exit 1
+fi
+
+echo "[pre-push] Running tests (coverage gate: 80%)..."
+python -m pytest "$REPO_ROOT/tests/" \
+    --cov="$PKG_NAME" \
+    --cov-fail-under=80 \
+    --cov-report=term-missing \
+    --tb=short \
+    -q
+
+echo "[pre-push] All tests passed with coverage >= 80%."

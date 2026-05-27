@@ -1,0 +1,28 @@
+{
+  "name": "sdd-data-engineering",
+  "version": "0.2.0",
+  "description": "Spec-Driven Development for Data Engineering — PySpark, Iceberg, AWS — 29 agents, 10 KB domains, 5-phase SDD workflow, 20 commands",
+  "author": {
+    "name": "Luan Moreno",
+    "url": "https://github.com/luanmorenommaciel"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/luanmorenommaciel/sdd-data-engineering",
+  "homepage": "https://github.com/luanmorenommaciel/sdd-data-engineering",
+  "keywords": [
+    "data-engineering",
+    "sdd",
+    "spec-driven-development",
+    "spark",
+    "pyspark",
+    "iceberg",
+    "aws",
+    "glue",
+    "pipeline",
+    "schema-design",
+    "data-quality",
+    "lakehouse",
+    "medallion",
+    "data-contracts"
+  ]
+}

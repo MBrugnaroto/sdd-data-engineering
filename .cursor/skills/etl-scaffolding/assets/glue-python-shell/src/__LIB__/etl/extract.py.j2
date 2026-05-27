@@ -1,0 +1,42 @@
+{% if engine == "polars" %}from dataclasses import dataclass
+
+import polars as pl
+
+from ..config import ETLConfig
+from ..utils.logging import get_logger
+
+logger = get_logger(__name__)
+
+
+@dataclass
+class Extract:
+    """Extraction stage — reads source data into Polars DataFrames."""
+
+    config: ETLConfig
+
+    def __post_init__(self):
+        self.daily_partition_clause: str = (
+            f"year={self.config.year}/month={self.config.month}/day={self.config.day}"
+        )
+
+    def _run_query(self, s3_path: str, filters: dict | None = None) -> pl.DataFrame:
+        """Read Parquet from S3 (optionally filtered) into a Polars DataFrame.
+
+        TODO: adapt this helper to your actual source — e.g., direct S3
+        Parquet, an Athena result location, an API, etc.
+        """
+        logger.info("Reading %s with filters=%s", s3_path, filters)
+        df = pl.read_parquet(s3_path)
+        if filters:
+            for col, val in filters.items():
+                df = df.filter(pl.col(col) == val)
+        return df
+
+    def get_data(self) -> dict[str, pl.DataFrame]:
+        """Extract data from sources for the current consolidation date.
+
+        TODO: implement — return a dict of named DataFrames that Transform
+        will consume.
+        """
+        raise NotImplementedError("Implement get_data() with your source queries")
+{% endif %}

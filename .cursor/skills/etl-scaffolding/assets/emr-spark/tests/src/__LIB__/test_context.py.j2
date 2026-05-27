@@ -1,0 +1,77 @@
+from datetime import date
+from unittest.mock import MagicMock, patch
+
+import pytest
+
+from {{ lib_name }}.args import Args
+from {{ lib_name }}.config import ETLConfig
+
+
+@pytest.fixture
+def config():
+    args = Args(start_date=date(2026, 1, 1), end_date=date(2026, 1, 1), env="dev", evolve_schema=False)
+    return ETLConfig.from_args(args=args, layer="context", squad="sq", database_name="db", table_name="tb")
+
+
+def test_context_builds_spark_session(config):
+    with patch("{{ lib_name }}.context.SparkSession") as spark_cls:
+        builder = MagicMock()
+        spark_cls.builder = builder
+        builder.appName.return_value = builder
+        builder.config.return_value = builder
+        mock_spark = MagicMock()
+        builder.getOrCreate.return_value = mock_spark
+
+        from {{ lib_name }}.context import ETLContext
+
+        ctx = ETLContext(config=config)
+        assert ctx.spark is mock_spark
+        builder.appName.assert_called_once_with(config.applied_by)
+        builder.getOrCreate.assert_called_once()
+
+
+def test_context_enter_returns_self(config):
+    with patch("{{ lib_name }}.context.SparkSession") as spark_cls:
+        builder = MagicMock()
+        spark_cls.builder = builder
+        builder.appName.return_value = builder
+        builder.config.return_value = builder
+        builder.getOrCreate.return_value = MagicMock()
+
+        from {{ lib_name }}.context import ETLContext
+
+        with ETLContext(config=config) as ctx:
+            assert isinstance(ctx, ETLContext)
+
+
+def test_context_stops_spark_on_exit(config):
+    with patch("{{ lib_name }}.context.SparkSession") as spark_cls:
+        builder = MagicMock()
+        spark_cls.builder = builder
+        builder.appName.return_value = builder
+        builder.config.return_value = builder
+        mock_spark = MagicMock()
+        builder.getOrCreate.return_value = mock_spark
+
+        from {{ lib_name }}.context import ETLContext
+
+        with ETLContext(config=config):
+            pass
+        mock_spark.stop.assert_called_once()
+
+
+def test_context_stops_spark_on_failure(config):
+    with patch("{{ lib_name }}.context.SparkSession") as spark_cls:
+        builder = MagicMock()
+        spark_cls.builder = builder
+        builder.appName.return_value = builder
+        builder.config.return_value = builder
+        mock_spark = MagicMock()
+        builder.getOrCreate.return_value = mock_spark
+
+        from {{ lib_name }}.context import ETLContext
+
+        with pytest.raises(RuntimeError):
+            with ETLContext(config=config):
+                raise RuntimeError("boom")
+        mock_spark.stop.assert_called_once()

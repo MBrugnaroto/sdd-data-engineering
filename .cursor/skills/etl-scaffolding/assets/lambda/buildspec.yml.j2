@@ -1,0 +1,15 @@
+version: 0.2
+phases:
+  install:
+    runtime-versions:
+      python: 3.12
+  pre_build:
+    commands:
+      - sed -i 's/\r$//' build.sh
+      - chmod +x build.sh
+  build:
+    commands:
+      - ./build.sh
+      - aws s3 cp target/{{ project_name }}.zip s3://m7-ds-lambda-artifacts$ENV/{{ squad }}/{{ project_name }}/{{ project_name }}.zip
+{% if include_schema_evolution %}      - aws s3 cp migrations.zip s3://m7-ds-lambda-artifacts$ENV/{{ squad }}/{{ project_name }}/migrations/ || true
+{% endif %}

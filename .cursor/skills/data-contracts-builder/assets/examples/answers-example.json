@@ -1,0 +1,54 @@
+{
+  "database_name": "m7_dl_context_hal",
+  "table_name": "inventario_veiculos",
+  "squad": "ll/ds/sp/hal",
+  "layer": "context",
+  "domain": "hal",
+  "version": "1.0.0",
+  "status": "draft",
+  "description": {
+    "purpose": "Inventário histórico de posição dos veículos da frota.",
+    "limitations": "Dados atualizados diariamente; pode ter defasagem de até 24h.",
+    "usage": "Usado para análise de ocupação e otimização de rotas."
+  },
+  "tags": ["frota", "inventario", "context"],
+  "schema": [
+    {
+      "id": "inventario_veiculos_obj",
+      "name": "inventario_veiculos",
+      "logicalType": "object",
+      "physicalType": "table",
+      "physicalName": "inventario_veiculos",
+      "description": "Tabela Iceberg com posições históricas dos veículos.",
+      "dataGranularityDescription": "Um registro por veículo por dia (position_date).",
+      "properties": [
+        {"id": "vehicle_id_prop", "name": "vehicle_id", "logicalType": "integer", "physicalType": "int", "description": "Identificador único do veículo.", "primaryKey": true, "primaryKeyPosition": 1, "required": true, "quality": [{"id": "vehicle_id_no_nulls", "metric": "nullValues", "mustBe": 0, "unit": "rows", "description": "A coluna vehicle_id não deve conter valores nulos.", "dimension": "completeness"}]},
+        {"id": "position_date_prop", "name": "position_date", "logicalType": "date", "physicalType": "date", "description": "Data de referência da posição.", "partitioned": true, "partitionKeyPosition": 1, "required": true},
+        {"id": "latitude_prop", "name": "latitude", "logicalType": "number", "physicalType": "double", "description": "Latitude em graus decimais.", "required": false},
+        {"id": "longitude_prop", "name": "longitude", "logicalType": "number", "physicalType": "double", "description": "Longitude em graus decimais.", "required": false},
+        {"id": "dl_applied_by_prop", "name": "dl_applied_by", "logicalType": "string", "physicalType": "string", "description": "Nome do job que gravou o registro.", "required": true, "quality": [{"id": "dl_applied_by_no_nulls", "metric": "nullValues", "mustBe": 0, "unit": "rows", "description": "Coluna de auditoria; sempre preenchida.", "dimension": "completeness"}]},
+        {"id": "dl_created_at_prop", "name": "dl_created_at", "logicalType": "timestamp", "physicalType": "timestamp", "description": "Timestamp de criação do registro.", "required": true},
+        {"id": "dl_updated_at_prop", "name": "dl_updated_at", "logicalType": "timestamp", "physicalType": "timestamp", "description": "Timestamp da última atualização do registro.", "required": true}
+      ],
+      "quality": [
+        {"id": "inventario_veiculos_not_empty", "metric": "rowCount", "mustBeGreaterThan": 0, "unit": "rows", "description": "A tabela deve conter pelo menos uma linha.", "dimension": "completeness"}
+      ]
+    }
+  ],
+  "servers": [
+    {"id": "glue_prod", "server": "glue-prod-us-east-1", "type": "glue", "environment": "prod", "account": "123456789012", "database": "m7_dl_context_hal", "location": "s3://m7-us-east-1-context-layer-prod/ll/ds/sp/hal/inventario_veiculos", "format": "parquet"}
+  ],
+  "support": [
+    {"id": "general_support", "channel": "data-contract-support", "tool": "teams", "description": "Canal de dúvidas gerais de Data Contracts", "scope": "interactive"}
+  ],
+  "team": {
+    "name": "hal",
+    "description": "Squad HAL — responsável pelos dados de hardware embarcado e telemetria.",
+    "businessOwner": "Fulano de Tal <fulano.de.tal@localiza.com>",
+    "technicalOwner": "Beltrana Silva <beltrana.silva@localiza.com>"
+  },
+  "slaProperties": [
+    {"id": "main_frequency", "property": "frequency", "value": 1, "unit": "d", "element": "inventario_veiculos.dl_updated_at"},
+    {"id": "main_latency", "property": "latency", "value": 24, "unit": "h", "element": "inventario_veiculos.dl_updated_at"}
+  ]
+}

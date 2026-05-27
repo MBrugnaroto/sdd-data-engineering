@@ -1,0 +1,16 @@
+version: 0.2
+phases:
+  install:
+    runtime-versions:
+      python: 3.9
+  pre_build:
+    commands:
+      - sed -i 's/\r$//' build.sh
+      - chmod +x build.sh
+  build:
+    commands:
+      - ./build.sh
+      - aws s3 cp pipeline/{{ job_name }}.py s3://m7-ds-glue-scripts$ENV/data-lake/data-processing/{{ squad }}/{{ table_name_kebab }}/scripts/{{ job_name }}.py
+      - aws s3 cp target/{{ project_name }}-0.0.1-py3-none-any.whl s3://m7-ds-glue-scripts$ENV/data-lake/data-processing/{{ squad }}/{{ table_name_kebab }}/scripts/{{ project_name }}-0.0.1-py3-none-any.whl
+{% if include_schema_evolution %}      - aws s3 cp migrations.zip s3://m7-ds-glue-scripts$ENV/data-lake/data-processing/{{ squad }}/{{ table_name_kebab }}/migrations/
+{% endif %}

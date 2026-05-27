@@ -1,0 +1,174 @@
+# =============================================================================
+# Open Data Contract Standard (ODCS) v3.1.0
+# Gerado por data-contracts-builder
+# =============================================================================
+
+apiVersion: v3.1.0
+kind: DataContract
+
+id: d148eeb1-2780-5ab6-a688-47b67a6d4709
+name: m7_dl_context_hal_inventario_veiculos_v1
+version: 1.0.0
+status: draft
+domain: hal
+dataProduct: m7_dl_context_hal.inventario_veiculos
+
+description:
+  purpose: "Inventário histórico de posição dos veículos da frota."
+  limitations: "Dados atualizados diariamente; pode ter defasagem de até 24h."
+  usage: "Usado para análise de ocupação e otimização de rotas."
+
+tags:
+  - frota
+  - inventario
+  - context
+
+# -----------------------------------------------------------------------------
+# Schema
+# -----------------------------------------------------------------------------
+schema:
+  - id: inventario_veiculos_obj
+    name: inventario_veiculos
+    logicalType: object
+    physicalType: table
+    physicalName: inventario_veiculos
+    description: "Tabela Iceberg com posições históricas dos veículos."
+    dataGranularityDescription: "Um registro por veículo por dia (position_date)."
+    quality:
+      - id: inventario_veiculos_not_empty
+        metric: rowCount
+        description: "A tabela deve conter pelo menos uma linha."
+        dimension: completeness
+        mustBeGreaterThan: 0
+        unit: rows
+    properties:
+      - id: vehicle_id_prop
+        name: vehicle_id
+        logicalType: integer
+        physicalType: int
+        description: "Identificador único do veículo."
+        required: true
+        primaryKey: true
+        primaryKeyPosition: 1
+        quality:
+          - id: vehicle_id_no_nulls
+            metric: nullValues
+            description: "A coluna vehicle_id não deve conter valores nulos."
+            dimension: completeness
+            mustBe: 0
+            unit: rows
+      - id: position_date_prop
+        name: position_date
+        logicalType: date
+        physicalType: date
+        description: "Data de referência da posição."
+        required: true
+        partitioned: true
+        partitionKeyPosition: 1
+      - id: latitude_prop
+        name: latitude
+        logicalType: number
+        physicalType: double
+        description: "Latitude em graus decimais."
+        required: false
+      - id: longitude_prop
+        name: longitude
+        logicalType: number
+        physicalType: double
+        description: "Longitude em graus decimais."
+        required: false
+      - id: dl_applied_by_prop
+        name: dl_applied_by
+        logicalType: string
+        physicalType: string
+        description: "Nome do job que gravou o registro."
+        required: true
+        quality:
+          - id: dl_applied_by_no_nulls
+            metric: nullValues
+            description: "Coluna de auditoria; sempre preenchida."
+            dimension: completeness
+            mustBe: 0
+            unit: rows
+      - id: dl_created_at_prop
+        name: dl_created_at
+        logicalType: timestamp
+        physicalType: timestamp
+        description: "Timestamp de criação do registro."
+        required: true
+      - id: dl_updated_at_prop
+        name: dl_updated_at
+        logicalType: timestamp
+        physicalType: timestamp
+        description: "Timestamp da última atualização do registro."
+        required: true
+
+# -----------------------------------------------------------------------------
+# Infrastructure & Servers
+# -----------------------------------------------------------------------------
+servers:
+  - id: glue_prod
+    server: glue-prod-us-east-1
+    type: glue
+    environment: prod
+    account: "123456789012"
+    database: "m7_dl_context_hal"
+    location: "s3://m7-us-east-1-context-layer-prod/ll/ds/sp/hal/inventario_veiculos"
+    format: "parquet"
+
+# -----------------------------------------------------------------------------
+# Support & Communication Channels
+# -----------------------------------------------------------------------------
+support:
+  - id: general_support
+    channel: data-contract-support
+    tool: teams
+    description: "Canal de dúvidas gerais de Data Contracts"
+    scope: interactive
+
+# -----------------------------------------------------------------------------
+# Team
+# -----------------------------------------------------------------------------
+team:
+  name: hal
+  description: "Squad HAL — responsável pelos dados de hardware embarcado e telemetria."
+  customProperties:
+    - property: businessOwner
+      value: "Fulano de Tal <fulano.de.tal@localiza.com>"
+      description: "Responsável de negócio pelo dataset."
+    - property: technicalOwner
+      value: "Beltrana Silva <beltrana.silva@localiza.com>"
+      description: "Responsável técnico pelo dataset."
+  # 'members' é opcional — inclua SOMENTE se o usuário mencionar pessoas específicas
+  # para o elenco (ex: Data Steward, Data Scientist). No caminho default, o
+  # contrato sai sem 'members' e ainda é válido (businessOwner + technicalOwner
+  # já cobrem a responsabilidade obrigatória).
+
+# -----------------------------------------------------------------------------
+# Service-Level Agreement
+# -----------------------------------------------------------------------------
+slaProperties:
+  - id: main_frequency
+    property: frequency
+    value: 1
+    unit: d
+    element: inventario_veiculos.dl_updated_at
+  - id: main_latency
+    property: latency
+    value: 24
+    unit: h
+    element: inventario_veiculos.dl_updated_at
+
+# -----------------------------------------------------------------------------
+# Custom & Other Properties
+# -----------------------------------------------------------------------------
+customProperties:
+  - property: contractCreatedTs
+    value: "2026-04-17T22:32:15Z"
+    description: "Timestamp UTC de criação do contrato (imutável)."
+  - property: contractUpdatedTs
+    value: "2026-04-17T22:32:15Z"
+    description: "Timestamp UTC da última atualização do contrato."
+  - property: targetLayer
+    value: "context"
+    description: "Camada alvo do Data Lake Localiza (raw/context/semantic)."

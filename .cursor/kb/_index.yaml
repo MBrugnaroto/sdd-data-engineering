@@ -1,0 +1,525 @@
+# Knowledge Base Index
+# Machine-readable registry for KB domains
+
+version: "1.4"
+last_updated: "2026-04-22"
+
+# File Size Limits (SINGLE SOURCE OF TRUTH)
+limits:
+  quick_reference: 100
+  concept: 150
+  pattern: 200
+  spec: null
+  reference: null
+
+# Templates
+templates:
+  - name: concept
+    path: _templates/concept.md.template
+  - name: pattern
+    path: _templates/pattern.md.template
+  - name: index
+    path: _templates/index.md.template
+  - name: quick-reference
+    path: _templates/quick-reference.md.template
+  - name: spec
+    path: _templates/spec.yaml.template
+  - name: test-case
+    path: _templates/test-case.json.template
+  - name: domain-manifest
+    path: _templates/domain-manifest.yaml.template
+
+# Domain Registry — 11 Domains
+domains:
+
+  # ─── Core Data Engineering ─────────────────────────────────────────
+
+  spark:
+    name: spark
+    description: "PySpark and Spark SQL patterns — DataFrames, performance, Real-Time Mode, Iceberg I/O"
+    path: spark/
+    entry_points:
+      index: index.md
+      quick_reference: quick-reference.md
+    concepts:
+      - name: dataframe-api
+        path: concepts/dataframe-api.md
+        confidence: 0.95
+      - name: partitioning
+        path: concepts/partitioning.md
+        confidence: 0.95
+      - name: catalyst-optimizer
+        path: concepts/catalyst-optimizer.md
+        confidence: 0.90
+      - name: real-time-mode
+        path: concepts/real-time-mode.md
+        confidence: 0.90
+      - name: spark-connect
+        path: concepts/spark-connect.md
+        confidence: 0.90
+    patterns:
+      - name: read-write-patterns
+        path: patterns/read-write-patterns.md
+        confidence: 0.95
+      - name: window-functions
+        path: patterns/window-functions.md
+        confidence: 0.95
+      - name: performance-tuning
+        path: patterns/performance-tuning.md
+        confidence: 0.95
+
+  sql-patterns:
+    name: sql-patterns
+    description: "Cross-dialect SQL — window functions, CTEs, deduplication, Spark SQL/Athena/Iceberg SQL"
+    path: sql-patterns/
+    entry_points:
+      index: index.md
+      quick_reference: quick-reference.md
+    concepts:
+      - name: window-functions
+        path: concepts/window-functions.md
+        confidence: 0.95
+      - name: cte-patterns
+        path: concepts/cte-patterns.md
+        confidence: 0.95
+      - name: set-operations
+        path: concepts/set-operations.md
+        confidence: 0.95
+    patterns:
+      - name: deduplication
+        path: patterns/deduplication.md
+        confidence: 0.95
+      - name: gap-and-island
+        path: patterns/gap-and-island.md
+        confidence: 0.90
+      - name: pivot-unpivot
+        path: patterns/pivot-unpivot.md
+        confidence: 0.90
+      - name: cross-dialect
+        path: patterns/cross-dialect.md
+        confidence: 0.90
+
+  # ─── Data Design & Quality ─────────────────────────────────────────
+
+  data-modeling:
+    name: data-modeling
+    description: "Schema design — dimensional modeling, Data Vault, SCD types, schema evolution"
+    path: data-modeling/
+    entry_points:
+      index: index.md
+      quick_reference: quick-reference.md
+    concepts:
+      - name: dimensional-modeling
+        path: concepts/dimensional-modeling.md
+        confidence: 0.95
+      - name: scd-types
+        path: concepts/scd-types.md
+        confidence: 0.95
+      - name: normalization
+        path: concepts/normalization.md
+        confidence: 0.95
+      - name: schema-evolution
+        path: concepts/schema-evolution.md
+        confidence: 0.90
+    patterns:
+      - name: star-schema
+        path: patterns/star-schema.md
+        confidence: 0.95
+      - name: data-vault
+        path: patterns/data-vault.md
+        confidence: 0.90
+      - name: one-big-table
+        path: patterns/one-big-table.md
+        confidence: 0.90
+      - name: schema-migration
+        path: patterns/schema-migration.md
+        confidence: 0.90
+
+  data-contracts:
+    name: data-contracts
+    description: "Open Data Contract Standard (ODCS v3.1.0) — 12 sections, lifecycle, SLA semantics, quality-in-contract vs enforcement, semver rules"
+    path: data-contracts/
+    entry_points:
+      index: index.md
+      quick_reference: quick-reference.md
+    concepts:
+      - name: odcs-overview
+        path: concepts/odcs-overview.md
+        confidence: 0.95
+      - name: contract-lifecycle
+        path: concepts/contract-lifecycle.md
+        confidence: 0.95
+      - name: sla-section
+        path: concepts/sla-section.md
+        confidence: 0.95
+      - name: quality-section
+        path: concepts/quality-section.md
+        confidence: 0.95
+      - name: contracts-vs-enforcement
+        path: concepts/contracts-vs-enforcement.md
+        confidence: 0.90
+    patterns:
+      - name: authoring-checklist
+        path: patterns/authoring-checklist.md
+        confidence: 0.95
+      - name: versioning-semver
+        path: patterns/versioning-semver.md
+        confidence: 0.95
+      - name: contract-to-enforcement
+        path: patterns/contract-to-enforcement.md
+        confidence: 0.95
+      - name: fundamentals
+        path: patterns/fundamentals.md
+        confidence: 0.90
+      - name: schema
+        path: patterns/schema.md
+        confidence: 0.90
+      - name: team-and-ownership
+        path: patterns/team-and-ownership.md
+        confidence: 0.85
+      - name: support
+        path: patterns/support.md
+        confidence: 0.90
+      - name: servers
+        path: patterns/servers.md
+        confidence: 0.90
+      - name: custom-properties
+        path: patterns/custom-properties.md
+        confidence: 0.90
+      - name: references-and-pricing
+        path: patterns/references-and-pricing.md
+        confidence: 0.85
+
+  data-quality:
+    name: data-quality
+    description: "Data quality enforcement and observability — Soda, GE, PySpark tests (contract authoring lives in data-contracts domain)"
+    path: data-quality/
+    entry_points:
+      index: index.md
+      quick_reference: quick-reference.md
+    concepts:
+      - name: data-contracts
+        path: concepts/data-contracts.md
+        confidence: 0.90
+      - name: quality-dimensions
+        path: concepts/quality-dimensions.md
+        confidence: 0.95
+      - name: observability
+        path: concepts/observability.md
+        confidence: 0.90
+      - name: soda-core
+        path: concepts/soda-core.md
+        confidence: 0.90
+    patterns:
+      - name: great-expectations
+        path: patterns/great-expectations.md
+        confidence: 0.95
+      - name: spark-quality-tests
+        path: patterns/spark-quality-tests.md
+        confidence: 0.90
+      - name: schema-validation
+        path: patterns/schema-validation.md
+        confidence: 0.90
+
+  medallion:
+    name: medallion
+    description: "Medallion Architecture — Bronze/Silver/Gold layer design, data quality progression, schema evolution"
+    path: medallion/
+    entry_points:
+      index: index.md
+      quick_reference: quick-reference.md
+    concepts:
+      - name: bronze-layer
+        path: concepts/bronze-layer.md
+        confidence: 0.95
+      - name: silver-layer
+        path: concepts/silver-layer.md
+        confidence: 0.95
+      - name: gold-layer
+        path: concepts/gold-layer.md
+        confidence: 0.95
+      - name: domain-modeling
+        path: concepts/domain-modeling.md
+        confidence: 0.90
+    patterns:
+      - name: layer-transitions
+        path: patterns/layer-transitions.md
+        confidence: 0.95
+      - name: data-quality-gates
+        path: patterns/data-quality-gates.md
+        confidence: 0.90
+      - name: incremental-loading
+        path: patterns/incremental-loading.md
+        confidence: 0.90
+      - name: schema-evolution
+        path: patterns/schema-evolution.md
+        confidence: 0.90
+    specs:
+      - name: medallion-config
+        path: specs/medallion-config.yaml
+        confidence: 0.90
+
+  # ─── Infrastructure & Platforms ────────────────────────────────────
+
+  lakehouse:
+    name: lakehouse
+    description: "Open table formats and catalogs — Iceberg v3, DuckLake, AWS Glue Catalog"
+    path: lakehouse/
+    entry_points:
+      index: index.md
+      quick_reference: quick-reference.md
+    concepts:
+      - name: ducklake
+        path: concepts/ducklake.md
+        confidence: 0.90
+    sub_domains:
+      iceberg:
+        name: iceberg
+        path: iceberg/
+        entry_points:
+          index: iceberg/index.md
+        concepts:
+          - name: format-spec
+            path: iceberg/concepts/format-spec.md
+            confidence: 0.90
+          - name: glue-catalog
+            path: iceberg/concepts/glue-catalog.md
+            confidence: 0.85
+        patterns:
+          - name: ddl-operations
+            path: iceberg/patterns/ddl-operations.md
+            confidence: 0.90
+          - name: merge-operations
+            path: iceberg/patterns/merge-operations.md
+            confidence: 0.90
+          - name: table-maintenance
+            path: iceberg/patterns/table-maintenance.md
+            confidence: 0.90
+          - name: schema-evolution
+            path: iceberg/patterns/schema-evolution.md
+            confidence: 0.90
+          - name: testing-iceberg
+            path: iceberg/patterns/testing-iceberg.md
+            confidence: 0.90
+          - name: time-travel
+            path: iceberg/patterns/time-travel.md
+            confidence: 0.90
+          - name: migration-to-iceberg
+            path: iceberg/patterns/migration-to-iceberg.md
+            confidence: 0.90
+      catalog:
+        name: catalog
+        path: catalog/
+        entry_points:
+          index: catalog/index.md
+        concepts:
+          - name: glue-catalog-config
+            path: catalog/concepts/glue-catalog-config.md
+            confidence: 0.85
+
+  aws:
+    name: aws
+    description: "AWS data engineering — Lambda, S3, Glue, EMR Serverless, Athena, SAM deployment"
+    path: aws/
+    entry_points:
+      index: index.md
+      quick_reference: lambda/quick-reference.md
+      runtime_matrix: runtime-matrix.md
+    concepts:
+      - name: lambda-handler
+        path: lambda/concepts/lambda-handler.md
+        confidence: 0.95
+      - name: layers
+        path: lambda/concepts/layers.md
+        confidence: 0.90
+      - name: s3-triggers
+        path: lambda/concepts/s3-triggers.md
+        confidence: 0.90
+      - name: lambda-event-shape
+        path: lambda/concepts/lambda-event-shape.md
+        confidence: 0.85
+    patterns:
+      - name: file-processing
+        path: lambda/patterns/file-processing.md
+        confidence: 0.95
+      - name: error-handling
+        path: lambda/patterns/error-handling.md
+        confidence: 0.95
+      - name: powertools-logging
+        path: lambda/patterns/powertools-logging.md
+        confidence: 0.90
+      - name: parquet-output
+        path: lambda/patterns/parquet-output.md
+        confidence: 0.90
+      - name: data-job
+        path: lambda/patterns/data-job.md
+        confidence: 0.85
+    references:
+      - name: runtime-matrix
+        path: runtime-matrix.md
+        confidence: 0.90
+        description: "Cross-cutting side-by-side of glue-etl / emr-spark / glue-python-shell / lambda runtimes"
+    sub_domains:
+      glue:
+        name: glue
+        path: glue/
+        entry_points:
+          index: glue/index.md
+        concepts:
+          - name: glue-context
+            path: glue/concepts/glue-context.md
+            confidence: 0.90
+          - name: spark-configs
+            path: glue/concepts/spark-configs.md
+            confidence: 0.90
+          - name: python-shell
+            path: glue/concepts/python-shell.md
+            confidence: 0.85
+        patterns:
+          - name: etl-pipeline
+            path: glue/patterns/etl-pipeline.md
+            confidence: 0.90
+          - name: codebuild-deploy
+            path: glue/patterns/codebuild-deploy.md
+            confidence: 0.90
+          - name: structured-logging
+            path: glue/patterns/structured-logging.md
+            confidence: 0.90
+          - name: testing-glue-jobs
+            path: glue/patterns/testing-glue-jobs.md
+            confidence: 0.90
+        specs:
+          - name: glue-job-config
+            path: glue/specs/glue-job-config.yaml
+            confidence: 0.90
+      emr:
+        name: emr
+        path: emr/
+        entry_points:
+          index: emr/index.md
+        concepts:
+          - name: emr-serverless
+            path: emr/concepts/emr-serverless.md
+            confidence: 0.85
+          - name: spark-session-emr
+            path: emr/concepts/spark-session-emr.md
+            confidence: 0.90
+        patterns:
+          - name: emr-etl-decomposition
+            path: emr/patterns/emr-etl-decomposition.md
+            confidence: 0.85
+          - name: emr-deploy
+            path: emr/patterns/emr-deploy.md
+            confidence: 0.85
+
+  # ─── Development Foundations ─────────────────────────────────────
+
+  python:
+    name: python
+    description: "Python patterns — dataclasses, type hints, generators, async, project structure"
+    path: python/
+    entry_points:
+      index: index.md
+      quick_reference: quick-reference.md
+    concepts:
+      - name: dataclasses
+        path: concepts/dataclasses.md
+        confidence: 0.95
+      - name: type-hints
+        path: concepts/type-hints.md
+        confidence: 0.95
+      - name: generators
+        path: concepts/generators.md
+        confidence: 0.90
+      - name: context-managers
+        path: concepts/context-managers.md
+        confidence: 0.90
+    patterns:
+      - name: clean-architecture
+        path: patterns/clean-architecture.md
+        confidence: 0.90
+      - name: error-handling
+        path: patterns/error-handling.md
+        confidence: 0.90
+      - name: etl-exceptions
+        path: patterns/etl-exceptions.md
+        confidence: 0.90
+      - name: file-parser
+        path: patterns/file-parser.md
+        confidence: 0.90
+      - name: functional-patterns
+        path: patterns/functional-patterns.md
+        confidence: 0.90
+    specs:
+      - name: python-standards
+        path: specs/python-standards.yaml
+        confidence: 0.90
+
+  testing:
+    name: testing
+    description: "Testing patterns — pytest, fixtures, mocking, parametrize, integration tests, Spark testing"
+    path: testing/
+    entry_points:
+      index: index.md
+      quick_reference: quick-reference.md
+    concepts:
+      - name: pytest-basics
+        path: concepts/pytest-basics.md
+        confidence: 0.95
+      - name: fixtures
+        path: concepts/fixtures.md
+        confidence: 0.95
+      - name: mocking
+        path: concepts/mocking.md
+        confidence: 0.90
+      - name: parametrize
+        path: concepts/parametrize.md
+        confidence: 0.90
+    patterns:
+      - name: unit-test-patterns
+        path: patterns/unit-test-patterns.md
+        confidence: 0.95
+      - name: fixture-factories
+        path: patterns/fixture-factories.md
+        confidence: 0.90
+      - name: integration-tests
+        path: patterns/integration-tests.md
+        confidence: 0.90
+      - name: spark-testing
+        path: patterns/spark-testing.md
+        confidence: 0.90
+    specs:
+      - name: test-config
+        path: specs/test-config.yaml
+        confidence: 0.90
+
+  platform-patterns:
+    name: platform-patterns
+    description: "Localiza platform conventions — layer naming (raw/context/semantic), audit columns (dl_*), env/naming (hml/prod), domain codes (ll/ds/sp/hal), squad ownership, S3 bucket/path conventions, logging and exceptions"
+    path: platform-patterns/
+    entry_points:
+      index: index.md
+      quick_reference: quick-reference.md
+    concepts:
+      - name: layer-naming
+        path: concepts/layer-naming.md
+        confidence: 0.95
+      - name: audit-columns
+        path: concepts/audit-columns.md
+        confidence: 0.95
+      - name: env-and-naming
+        path: concepts/env-and-naming.md
+        confidence: 0.95
+      - name: domain-codes
+        path: concepts/domain-codes.md
+        confidence: 0.90
+    patterns:
+      - name: squad-and-ownership
+        path: patterns/squad-and-ownership.md
+        confidence: 0.95
+      - name: bucket-and-path-conventions
+        path: patterns/bucket-and-path-conventions.md
+        confidence: 0.95
+      - name: logging-and-exceptions
+        path: patterns/logging-and-exceptions.md
+        confidence: 0.90

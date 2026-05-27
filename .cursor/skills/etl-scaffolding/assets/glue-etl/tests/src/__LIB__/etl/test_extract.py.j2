@@ -1,0 +1,49 @@
+from datetime import date
+from unittest.mock import MagicMock
+
+import pytest
+
+from {{ lib_name }}.args import Args
+from {{ lib_name }}.config import ETLConfig
+from {{ lib_name }}.etl.extract import Extract
+
+
+@pytest.fixture
+def config():
+    args = Args(start_date=date(2026, 4, 17), end_date=date(2026, 4, 17), env="dev", evolve_schema=False)
+    return ETLConfig.from_args(args=args, layer="context", squad="sq", database_name="db", table_name="tb")
+
+
+def test_daily_partition_clause_set(config):
+    spark = MagicMock()
+    ex = Extract(spark=spark, config=config)
+    assert ex.daily_partition_clause == "year = '2026' AND month = '04' AND day = '17'"
+
+
+def test_run_query_creates_temp_view(config):
+    spark = MagicMock()
+    df = MagicMock()
+    spark.sql.return_value = df
+    ex = Extract(spark=spark, config=config)
+
+    ex._run_query(database_name="src_db", table_name="src_t", columns="a, b")
+
+    assert spark.sql.called
+    sql_arg = spark.sql.call_args.args[0]
+    assert "FROM src_db.src_t" in sql_arg
+    assert "a, b" in sql_arg
+    df.createOrReplaceTempView.assert_called_with("vw_src_t")
+
+
+def test_run_query_with_condition_and_cache(config):
+    spark = MagicMock()
+    df = MagicMock()
+    spark.sql.return_value = df
+    df.cache.return_value = df
+    ex = Extract(spark=spark, config=config)
+
+    ex._run_query(database_name="src_db", table_name="src_t", columns="*", condition="status='ok'", cache_df=True)
+
+    sql_arg = spark.sql.call_args.args[0]
+    assert "AND status='ok'" in sql_arg
+    assert df.cache.called

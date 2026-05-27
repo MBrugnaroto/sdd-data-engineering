@@ -1,0 +1,16 @@
+{% if engine == "polars" %}from dataclasses import dataclass
+
+from ..config import LambdaConfig
+
+
+@dataclass
+class Load:
+    """Loading stage (Polars). Skeleton only.
+
+    Typical strategies:
+    {% if destination == "s3-parquet" %}- ``df.write_parquet(s3_uri)`` for S3 Parquet output.{% elif destination == "iceberg" %}- Athena ``INSERT INTO`` statements via ``boto3`` to append to the Iceberg table.
+    - ``awswrangler.athena.to_iceberg(...)`` (if available) as a higher-level option.{% endif %}
+    """
+
+    config: LambdaConfig
+{% endif %}

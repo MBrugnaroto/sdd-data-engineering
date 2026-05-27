@@ -1,0 +1,59 @@
+from datetime import date, datetime, timedelta
+
+import pytest
+
+from {{ lib_name }}.config import LambdaConfig
+
+
+def test_from_event_defaults(env_vars):
+    cfg = LambdaConfig.from_event({})
+    assert cfg.env == "dev"
+    assert cfg.start_date == (datetime.now() - timedelta(days=1)).date()
+    assert cfg.end_date == datetime.now().date()
+    assert cfg.evolve_schema is False
+
+
+def test_from_event_custom_dates(env_vars):
+    cfg = LambdaConfig.from_event({"start_date": "2026-01-01", "end_date": "2026-01-02"})
+    assert cfg.start_date == date(2026, 1, 1)
+    assert cfg.end_date == date(2026, 1, 2)
+
+
+def test_invalid_date_range(env_vars):
+    with pytest.raises(ValueError):
+        LambdaConfig.from_event({"start_date": "2026-01-05", "end_date": "2026-01-01"})
+
+
+def test_evolve_schema_flag(env_vars):
+    cfg = LambdaConfig.from_event({"evolve_schema": True})
+    assert cfg.evolve_schema is True
+
+
+{% if destination == "iceberg" %}
+def test_output_bucket_iceberg(env_vars, monkeypatch):
+    cfg = LambdaConfig.from_event({})
+    assert cfg.output_bucket.startswith("s3://")
+    assert cfg.layer == "{{ layer }}"
+    assert cfg.database_name == "{{ database_name }}"
+    assert cfg.table_name == "{{ table_name }}"
+
+
+def test_source_layer(env_vars):
+    cfg = LambdaConfig.from_event({})
+    expected = "context" if "{{ layer }}" == "semantic" else "raw"
+    assert cfg.source_layer == expected
+{% elif destination == "s3-parquet" %}
+def test_output_bucket_s3_parquet(env_vars):
+    cfg = LambdaConfig.from_event({})
+    if cfg.layer:
+        assert cfg.output_bucket.startswith("s3://")
+    else:
+        assert cfg.output_bucket is None
+{% endif %}
+
+
+def test_year_month_day(env_vars):
+    cfg = LambdaConfig.from_event({"start_date": "2026-01-05", "end_date": "2026-01-05"})
+    assert cfg.year == "2026"
+    assert cfg.month == "01"
+    assert cfg.day == "05"
